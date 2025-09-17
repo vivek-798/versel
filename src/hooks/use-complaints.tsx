@@ -51,7 +51,7 @@ const initialComplaints: Complaint[] = [
 
 interface ComplaintsContextType {
     complaints: Complaint[];
-    addComplaint: (complaint: Complaint) => void;
+    addComplaint: (complaint: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => void;
 }
 
 const ComplaintsContext = createContext<ComplaintsContextType | undefined>(undefined);
@@ -59,8 +59,15 @@ const ComplaintsContext = createContext<ComplaintsContextType | undefined>(undef
 export function ComplaintsProvider({ children }: { children: ReactNode }) {
     const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
 
-    const addComplaint = useCallback((complaint: Complaint) => {
-        setComplaints(prevComplaints => [complaint, ...prevComplaints]);
+    const addComplaint = useCallback((complaintData: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => {
+        const newComplaint: Complaint = {
+            ...complaintData,
+            id: `CMP-${Date.now()}`,
+            date: new Date().toISOString().split('T')[0],
+            raisedBy: 'Citizen User',
+            status: 'Pending',
+        };
+        setComplaints(prevComplaints => [newComplaint, ...prevComplaints]);
     }, []);
 
     return (

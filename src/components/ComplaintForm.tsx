@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
+import { useFormStatus, useActionState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,11 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { triageComplaintAction, type TriageState } from '@/lib/actions';
 import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed } from 'lucide-react';
-import React, { useState, useActionState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useComplaints } from '@/hooks/use-complaints';
-import { format } from 'date-fns';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -27,37 +26,37 @@ function SubmitButton() {
 
 const mapImage = PlaceHolderImages.find(img => img.id === 'map-placeholder');
 
-
 export function ComplaintForm() {
   const initialState: TriageState = null;
   const [state, formAction] = useActionState(triageComplaintAction, initialState);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const [pinPosition, setPinPosition] = useState({ x: 50, y: 50 });
-  const [formKey, setFormKey] = useState(Date.now()); // to reset the form
+  
+  const formRef = useRef<HTMLFormElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const { addComplaint } = useComplaints();
 
   useEffect(() => {
     if (state && !state.error && state.summary) {
        addComplaint({
-        id: `CMP-${Date.now()}`,
-        date: format(new Date(), 'yyyy-MM-dd'),
         description: state.summary,
-        status: 'Pending',
         category: state.category,
         severity: state.severity,
-        raisedBy: 'Citizen User',
         location: location,
         imageUrl: photoPreview ?? undefined
       });
 
       // Reset form
+      formRef.current?.reset();
       setPhotoPreview(null);
       setLocation('');
-      setFormKey(Date.now());
+      if(photoInputRef.current) {
+        photoInputRef.current.value = "";
+      }
     }
-  }, [state, addComplaint, photoPreview, location]);
+  }, [state]); // remove addComplaint, location, photoPreview from deps
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -78,8 +77,6 @@ export function ComplaintForm() {
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
         setLocation(`Lat: ${lat.toFixed(6)}, Lon: ${lon.toFixed(6)}`);
-        // This is a mock conversion of lat/lon to pixel position on the map image
-        // In a real app, you would use a map library for this.
         const x = ((lon + 180) / 360) * 100;
         const y = ((90 - lat) / 180) * 100;
         setPinPosition({ x, y });
@@ -99,7 +96,7 @@ export function ComplaintForm() {
 
   return (
     <div className="space-y-6">
-      <form action={formAction} className="space-y-6" key={formKey}>
+      <form ref={formRef} action={formAction} className="space-y-6">
         <div className="space-y-2">
             <Label htmlFor="description">Complaint Description</Label>
             <Textarea
@@ -142,7 +139,7 @@ export function ComplaintForm() {
                       <p className="text-xs text-muted-foreground">PNG, JPG or GIF</p>
                     </div>
                   )}
-                  <Input id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} accept="image/*" />
+                  <Input ref={photoInputRef} id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} accept="image/*" />
                 </label>
               </div>
             </div>
@@ -162,7 +159,7 @@ export function ComplaintForm() {
                     data-ai-hint={mapImage.imageHint}
                 />
                 )}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: `${pinPosition.y}%`, left: `${pinPosition.x}%` }}>
+                <div className="absolute" style={{ top: `${pinPosition.y}%`, left: `${pinPosition.x}%`, transform: 'translate(-50%, -100%)' }}>
                     <MapPin className="h-8 w-8 text-red-500 drop-shadow-lg" />
                 </div>
             </div>
@@ -179,7 +176,7 @@ export function ComplaintForm() {
         </Alert>
       )}
 
-      {state?.summary && (
+      {state?.summary && !state.error && (
         <Card className="bg-primary/5">
           <CardHeader className="flex-row gap-3 space-y-0">
              <Bot className="h-6 w-6 text-primary" />
