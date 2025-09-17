@@ -56,6 +56,7 @@ const userNavItems = [
   { href: '/donations', icon: HeartHandshake, label: 'Donations' },
   { href: '/education', icon: GraduationCap, label: 'Learn' },
   { href: '/facilities', icon: Map, label: 'Nearby Facilities' },
+  { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 
 const adminNavItems = [
