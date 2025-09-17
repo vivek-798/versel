@@ -7,6 +7,7 @@ export type Complaint = {
   severity: string;
   raisedBy?: string;
   location?: string;
+  imageUrl?: string;
 };
 
 export type DonationItem = {

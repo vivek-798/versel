@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import type { Complaint } from '@/lib/types';
 import { Check, X } from 'lucide-react';
+import Image from 'next/image';
 
 const assignedComplaints: Complaint[] = [
   {
@@ -37,7 +38,8 @@ const assignedComplaints: Complaint[] = [
     category: 'Illegal Dumping',
     severity: 'High',
     raisedBy: 'Citizen User',
-    location: 'Main St and Park Ave'
+    location: 'Main St and Park Ave',
+    imageUrl: 'https://picsum.photos/seed/garbage-pile/200/150'
   },
 ];
 
@@ -60,8 +62,7 @@ export default function EmployeeComplaintsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Date</TableHead>
+              <TableHead>Image</TableHead>
               <TableHead>Description</TableHead>
               <TableHead>Location</TableHead>
               <TableHead>Severity</TableHead>
@@ -72,10 +73,21 @@ export default function EmployeeComplaintsPage() {
           <TableBody>
             {assignedComplaints.map((complaint) => (
               <TableRow key={complaint.id}>
-                <TableCell className="font-medium">{complaint.id}</TableCell>
-                <TableCell>{complaint.date}</TableCell>
-                <TableCell className="max-w-xs truncate">
-                  {complaint.description}
+                <TableCell>
+                  {complaint.imageUrl ? (
+                    <div className="relative w-24 h-24 rounded-md overflow-hidden">
+                      <Image
+                        src={complaint.imageUrl}
+                        alt={complaint.description}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center text-xs text-muted-foreground">No Image</div>}
+                </TableCell>
+                <TableCell className="max-w-xs">
+                  <p className="font-medium">{complaint.category}</p>
+                  <p className="text-muted-foreground truncate">{complaint.description}</p>
                 </TableCell>
                 <TableCell>{complaint.location}</TableCell>
                 <TableCell>{complaint.severity}</TableCell>
