@@ -22,6 +22,12 @@ const ComplaintTriageInputSchema = z.object({
     .string()
     .optional()
     .describe('The user location, if available'),
+  photoDataUri: z
+    .string()
+    .optional()
+    .describe(
+      "A photo of the issue, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type ComplaintTriageInput = z.infer<typeof ComplaintTriageInputSchema>;
 
@@ -59,10 +65,13 @@ const complaintTriagePrompt = ai.definePrompt({
   input: {schema: ComplaintTriageInputSchema},
   output: {schema: ComplaintTriageOutputSchema},
   prompt: `You are an AI assistant specialized in triaging waste management complaints.
-  Analyze the user-submitted complaint description to categorize the issue, assign a severity level (low, medium, high, critical) based on impact and urgency, and identify the relevant local authority to handle the issue. Provide a short summary of the complaint.
+  Analyze the user-submitted complaint description and photo to categorize the issue, assign a severity level (low, medium, high, critical) based on impact and urgency, and identify the relevant local authority to handle the issue. Provide a short summary of the complaint.
 
 Complaint Description: {{{complaintDescription}}}
 User Location: {{{userLocation}}}
+{{#if photoDataUri}}
+Photo: {{media url=photoDataUri}}
+{{/if}}
 
 Respond in a JSON format.
 `,

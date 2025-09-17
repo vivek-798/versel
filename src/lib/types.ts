@@ -5,6 +5,8 @@ export type Complaint = {
   status: 'Pending' | 'Resolved' | 'In Progress';
   category: string;
   severity: string;
+  raisedBy?: string;
+  location?: string;
 };
 
 export type DonationItem = {

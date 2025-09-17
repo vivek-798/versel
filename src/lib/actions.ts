@@ -11,6 +11,7 @@ const ComplaintFormSchema = z.object({
     .string()
     .min(20, { message: 'Please provide a more detailed description (at least 20 characters).' }),
   userLocation: z.string().optional(),
+  photoDataUri: z.string().optional(),
 });
 
 export type TriageState = (ComplaintTriageOutput & { error?: undefined }) | { error: string, summary?: undefined, category?: undefined, severity?: undefined, relevantAuthority?: undefined } | null;
@@ -23,6 +24,7 @@ export async function triageComplaintAction(
   const validatedFields = ComplaintFormSchema.safeParse({
     complaintDescription: formData.get('description'),
     userLocation: formData.get('location'),
+    photoDataUri: formData.get('photoDataUri'),
   });
 
   if (!validatedFields.success) {
