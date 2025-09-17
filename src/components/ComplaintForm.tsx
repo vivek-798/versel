@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { triageComplaintAction, type TriageState } from '@/lib/actions';
-import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed, Pin } from 'lucide-react';
+import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed } from 'lucide-react';
 import React, { useState, useActionState } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -31,7 +31,6 @@ export function ComplaintForm() {
   const [state, formAction] = useActionState(triageComplaintAction, initialState);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [location, setLocation] = useState('');
-  const photoInputRef = React.useRef<HTMLInputElement>(null);
   const [pinPosition, setPinPosition] = useState({ x: 50, y: 50 });
 
 
@@ -48,19 +47,9 @@ export function ComplaintForm() {
     }
   };
 
-  const handleFormAction = (formData: FormData) => {
+  const handleFormActionWithLocation = (formData: FormData) => {
     formData.set('location', location);
-    if (photoInputRef.current?.files?.[0]) {
-      const file = photoInputRef.current.files[0];
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        formData.set('photoDataUri', reader.result as string);
-        formAction(formData);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      formAction(formData);
-    }
+    formAction(formData);
   };
   
   const handleUseCurrentLocation = () => {
@@ -90,7 +79,7 @@ export function ComplaintForm() {
 
   return (
     <div className="space-y-6">
-      <form action={handleFormAction} className="space-y-6">
+      <form action={handleFormActionWithLocation} className="space-y-6">
         <div className="space-y-2">
             <Label htmlFor="description">Complaint Description</Label>
             <Textarea
@@ -133,7 +122,7 @@ export function ComplaintForm() {
                       <p className="text-xs text-muted-foreground">PNG, JPG or GIF</p>
                     </div>
                   )}
-                  <Input id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} ref={photoInputRef} accept="image/*" />
+                  <Input id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} accept="image/*" />
                 </label>
               </div>
             </div>
@@ -159,7 +148,6 @@ export function ComplaintForm() {
             </div>
           </div>
         </div>
-        <input type="hidden" name="photoDataUri" value={photoPreview || ''} />
         <SubmitButton />
       </form>
 
