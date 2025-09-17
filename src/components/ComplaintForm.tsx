@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { triageComplaintAction, type TriageState } from '@/lib/actions';
 import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed, Pin } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useState, useActionState } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -28,7 +28,7 @@ const mapImage = PlaceHolderImages.find(img => img.id === 'map-placeholder');
 
 export function ComplaintForm() {
   const initialState: TriageState = null;
-  const [state, formAction] = useFormState(triageComplaintAction, initialState);
+  const [state, formAction] = useActionState(triageComplaintAction, initialState);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const photoInputRef = React.useRef<HTMLInputElement>(null);
