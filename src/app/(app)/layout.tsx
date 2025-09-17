@@ -30,6 +30,8 @@ import {
   SidebarTrigger,
   SidebarInset,
   useSidebar,
+  SidebarGroup,
+  SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import {
@@ -84,25 +86,28 @@ function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenu.Label>User Menu</SidebarMenu.Label>
-          {userNavItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={isActive(item.href)}
-                  tooltip={{ children: item.label }}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+        <SidebarGroup>
+          <SidebarGroupLabel>User Menu</SidebarGroupLabel>
+          <SidebarMenu>
+            {userNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <Link href={item.href} legacyBehavior passHref>
+                  <SidebarMenuButton
+                    isActive={isActive(item.href)}
+                    tooltip={{ children: item.label }}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
         
-        <SidebarMenu>
-          <SidebarMenu.Label>Employee Menu</SidebarMenu.Label>
+        <SidebarGroup>
+          <SidebarGroupLabel>Employee Menu</SidebarGroupLabel>
+          <SidebarMenu>
            {employeeNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} legacyBehavior passHref>
@@ -116,10 +121,12 @@ function AppSidebar() {
               </Link>
             </SidebarMenuItem>
           ))}
-        </SidebarMenu>
+          </SidebarMenu>
+        </SidebarGroup>
         
-        <SidebarMenu>
-          <SidebarMenu.Label>Admin Menu</SidebarMenu.Label>
+        <SidebarGroup>
+          <SidebarGroupLabel>Admin Menu</SidebarGroupLabel>
+          <SidebarMenu>
            {adminNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} legacyBehavior passHref>
@@ -133,7 +140,8 @@ function AppSidebar() {
               </Link>
             </SidebarMenuItem>
           ))}
-        </SidebarMenu>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>
