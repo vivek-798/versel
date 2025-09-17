@@ -45,6 +45,7 @@ import {
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
+import { useState, useEffect } from 'react';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -67,12 +68,37 @@ const employeeNavItems = [
   { href: '/employee/complaints', icon: MessageSquareWarning, label: 'Assigned Complaints' },
 ];
 
+type UserRole = 'user' | 'admin' | 'employee';
+
 function AppSidebar() {
   const pathname = usePathname();
-  const { open } = useSidebar();
+  const [role, setRole] = useState<UserRole>('user');
+  const [userName, setUserName] = useState('Citizen User');
+  const [userEmail, setUserEmail] = useState('user@email.com');
+
+  useEffect(() => {
+    if (pathname.startsWith('/admin')) {
+      setRole('admin');
+      setUserName('Admin User');
+      setUserEmail('admin@gmail.com');
+    } else if (pathname.startsWith('/employee')) {
+      setRole('employee');
+      setUserName('Employee User');
+      setUserEmail('employee@gmail.com');
+    } else {
+      setRole('user');
+       setUserName('Citizen User');
+      setUserEmail('user@email.com');
+    }
+  }, [pathname]);
+
 
   const isActive = (href: string) => {
-    return pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
+    // Exact match for dashboard, prefix for others.
+    if (href === '/dashboard' || href === '/admin/employees' || href === '/employee/route') {
+      return pathname === href;
+    }
+    return pathname.startsWith(href);
   };
   
   return (
@@ -87,10 +113,32 @@ function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>User Menu</SidebarGroupLabel>
-          <SidebarMenu>
-            {userNavItems.map((item) => (
+        {role === 'user' && (
+          <SidebarGroup>
+            <SidebarGroupLabel>User Menu</SidebarGroupLabel>
+            <SidebarMenu>
+              {userNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <Link href={item.href} legacyBehavior passHref>
+                    <SidebarMenuButton
+                      isActive={isActive(item.href)}
+                      tooltip={{ children: item.label }}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        
+        {role === 'employee' && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Employee Menu</SidebarGroupLabel>
+            <SidebarMenu>
+            {employeeNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
@@ -103,46 +151,30 @@ function AppSidebar() {
                 </Link>
               </SidebarMenuItem>
             ))}
-          </SidebarMenu>
-        </SidebarGroup>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         
-        <SidebarGroup>
-          <SidebarGroupLabel>Employee Menu</SidebarGroupLabel>
-          <SidebarMenu>
-           {employeeNavItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={isActive(item.href)}
-                  tooltip={{ children: item.label }}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        
-        <SidebarGroup>
-          <SidebarGroupLabel>Admin Menu</SidebarGroupLabel>
-          <SidebarMenu>
-           {adminNavItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={isActive(item.href)}
-                  tooltip={{ children: item.label }}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        {role === 'admin' && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Admin Menu</SidebarGroupLabel>
+            <SidebarMenu>
+            {adminNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <Link href={item.href} legacyBehavior passHref>
+                  <SidebarMenuButton
+                    isActive={isActive(item.href)}
+                    tooltip={{ children: item.label }}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>
@@ -159,8 +191,8 @@ function AppSidebar() {
                 />
               )}
               <div className="text-left group-data-[collapsible=icon]:hidden">
-                <p className="font-medium text-sm">Citizen User</p>
-                <p className="text-xs text-muted-foreground">user@email.com</p>
+                <p className="font-medium text-sm">{userName}</p>
+                <p className="text-xs text-muted-foreground">{userEmail}</p>
               </div>
             </Button>
           </DropdownMenuTrigger>
