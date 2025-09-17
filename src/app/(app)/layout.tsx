@@ -119,7 +119,7 @@ function AppSidebar() {
             <SidebarMenu>
               {userNavItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
-                  <Link href={item.href} legacyBehavior passHref>
+                  <Link href={item.href}>
                     <SidebarMenuButton
                       isActive={isActive(item.href)}
                       tooltip={{ children: item.label }}
@@ -140,7 +140,7 @@ function AppSidebar() {
             <SidebarMenu>
             {employeeNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
                     isActive={isActive(item.href)}
                     tooltip={{ children: item.label }}
@@ -161,7 +161,7 @@ function AppSidebar() {
             <SidebarMenu>
             {adminNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
                     isActive={isActive(item.href)}
                     tooltip={{ children: item.label }}
