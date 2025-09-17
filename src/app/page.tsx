@@ -2,11 +2,34 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, CalendarClock, HeartHandshake, MessageSquareWarning } from 'lucide-react';
+import { ArrowRight, Calendar, CalendarClock, HeartHandshake, MapPin, MessageSquareWarning } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const heroImage = PlaceHolderImages.find(img => img.id === 'hero-landing');
+const donationImage1 = PlaceHolderImages.find(img => img.id === 'donation-2');
+const donationImage2 = PlaceHolderImages.find(img => img.id === 'donation-4');
+
+const campaigns = [
+  {
+    title: 'Community Park Clean-Up',
+    date: 'Saturday, Nov 18, 2023',
+    location: 'Central Park',
+    description: 'Join us to clean up and beautify our beloved Central Park. Gloves and bags will be provided.',
+  },
+  {
+    title: 'Recycling Drive',
+    date: 'Sunday, Nov 26, 2023',
+    location: 'City Mall Parking Lot',
+    description: 'Bring your plastics, glass, and paper for our city-wide recycling drive. Let\'s make recycling a habit!',
+  },
+  {
+    title: 'Tree Planting Day',
+    date: 'Saturday, Dec 2, 2023',
+    location: 'Greenwood Forest Trail',
+    description: 'Help us plant 500 new saplings to restore our local green cover. A great activity for the whole family.',
+  },
+];
 
 export default function Home() {
   return (
@@ -124,6 +147,81 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section id="donate" className="py-20 md:py-28">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <h2 className="text-3xl md:text-4xl font-headline font-bold">Give Your Items a Second Life</h2>
+                <p className="text-lg text-muted-foreground">
+                  Don't throw away what someone else might treasure. Our donation platform makes it easy to find a new home for your gently used items, reducing waste and supporting your community.
+                </p>
+                <Button size="lg" asChild>
+                  <Link href="/donations">
+                    Start Donating <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {donationImage1 && (
+                  <Image
+                    src={donationImage1.imageUrl}
+                    alt={donationImage1.description}
+                    width={300}
+                    height={400}
+                    className="rounded-xl shadow-lg object-cover"
+                    data-ai-hint={donationImage1.imageHint}
+                  />
+                )}
+                {donationImage2 && (
+                  <Image
+                    src={donationImage2.imageUrl}
+                    alt={donationImage2.description}
+                    width={300}
+                    height={400}
+                    className="rounded-xl shadow-lg object-cover mt-8"
+                     data-ai-hint={donationImage2.imageHint}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="campaigns" className="bg-card py-20 md:py-28">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center space-y-4 mb-12">
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">Upcoming Green Campaigns</h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Get involved in local initiatives to create a cleaner, greener neighborhood.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              {campaigns.map((campaign) => (
+                <Card key={campaign.title}>
+                  <CardHeader>
+                    <CardTitle>{campaign.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="h-4 w-4" />
+                      <span>{campaign.date}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>{campaign.location}</span>
+                    </div>
+                    <p className="text-muted-foreground text-sm">{campaign.description}</p>
+                    <Button variant="secondary" className="w-full">
+                      I'm Interested
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <footer className="bg-card border-t">
