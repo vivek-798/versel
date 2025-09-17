@@ -9,9 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { triageComplaintAction, type TriageState } from '@/lib/actions';
 import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed } from 'lucide-react';
-import React, { useState, useActionState } from 'react';
+import React, { useState, useActionState, useEffect } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useComplaints } from '@/hooks/use-complaints';
+import { format } from 'date-fns';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -32,7 +34,30 @@ export function ComplaintForm() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const [pinPosition, setPinPosition] = useState({ x: 50, y: 50 });
+  const [formKey, setFormKey] = useState(Date.now()); // to reset the form
 
+  const { addComplaint } = useComplaints();
+
+  useEffect(() => {
+    if (state && !state.error && state.summary) {
+       addComplaint({
+        id: `CMP-${Date.now()}`,
+        date: format(new Date(), 'yyyy-MM-dd'),
+        description: state.summary,
+        status: 'Pending',
+        category: state.category,
+        severity: state.severity,
+        raisedBy: 'Citizen User',
+        location: location,
+        imageUrl: photoPreview ?? undefined
+      });
+
+      // Reset form
+      setPhotoPreview(null);
+      setLocation('');
+      setFormKey(Date.now());
+    }
+  }, [state, addComplaint, photoPreview, location]);
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -45,11 +70,6 @@ export function ComplaintForm() {
     } else {
       setPhotoPreview(null);
     }
-  };
-
-  const handleFormActionWithLocation = (formData: FormData) => {
-    formData.set('location', location);
-    formAction(formData);
   };
   
   const handleUseCurrentLocation = () => {
@@ -79,7 +99,7 @@ export function ComplaintForm() {
 
   return (
     <div className="space-y-6">
-      <form action={handleFormActionWithLocation} className="space-y-6">
+      <form action={formAction} className="space-y-6" key={formKey}>
         <div className="space-y-2">
             <Label htmlFor="description">Complaint Description</Label>
             <Textarea

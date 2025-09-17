@@ -1,3 +1,6 @@
+'use client';
+
+import { useComplaints } from '@/hooks/use-complaints';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,33 +18,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Complaint } from '@/lib/types';
 import { Check, X } from 'lucide-react';
 import Image from 'next/image';
-
-const assignedComplaints: Complaint[] = [
-  {
-    id: 'CMP003',
-    date: '2023-10-22',
-    description: 'Street sweeper missed our lane.',
-    status: 'In Progress',
-    category: 'Street Cleaning',
-    severity: 'Low',
-    raisedBy: 'Charlie Brown',
-    location: 'Oak Street'
-  },
-  {
-    id: 'CMP004',
-    date: '2023-10-27',
-    description: 'Large pile of garbage bags on the corner of Main St and Park Ave.',
-    status: 'Pending',
-    category: 'Illegal Dumping',
-    severity: 'High',
-    raisedBy: 'Citizen User',
-    location: 'Main St and Park Ave',
-    imageUrl: 'https://picsum.photos/seed/garbage-pile/200/150'
-  },
-];
 
 const statusVariant = {
   Resolved: 'default',
@@ -50,6 +28,11 @@ const statusVariant = {
 } as const;
 
 export default function EmployeeComplaintsPage() {
+  const { complaints } = useComplaints();
+  
+  // For this example, we'll just show all non-resolved complaints as "assigned"
+  const assignedComplaints = complaints.filter(c => c.status !== 'Resolved');
+
   return (
     <Card>
       <CardHeader>
@@ -71,6 +54,13 @@ export default function EmployeeComplaintsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
+             {assignedComplaints.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  No assigned complaints.
+                </TableCell>
+              </TableRow>
+            )}
             {assignedComplaints.map((complaint) => (
               <TableRow key={complaint.id}>
                 <TableCell>
