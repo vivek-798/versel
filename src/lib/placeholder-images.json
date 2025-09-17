@@ -68,8 +68,8 @@
     },
     {
       "id": "map-placeholder",
-      "description": "A stylized map of a city with pins on it.",
-      "imageUrl": "https://picsum.photos/seed/12/800/600",
+      "description": "A static Google Maps image of a city.",
+      "imageUrl": "https://maps.googleapis.com/maps/api/staticmap?center=Brooklyn+Bridge,New+York,NY&zoom=13&size=800x600&maptype=roadmap&key=YOUR_API_KEY",
       "imageHint": "city map"
     },
     {
