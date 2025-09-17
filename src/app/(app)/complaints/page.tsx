@@ -1,3 +1,5 @@
+'use client';
+
 import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 
@@ -18,34 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Complaint } from '@/lib/types';
-
-const complaints: Complaint[] = [
-  {
-    id: 'CMP001',
-    date: '2023-10-26',
-    description: 'Waste not collected from my street for 3 days.',
-    status: 'Resolved',
-    category: 'Missed Collection',
-    severity: 'Medium'
-  },
-  {
-    id: 'CMP002',
-    date: '2023-10-24',
-    description: 'Illegal dumping of construction debris in the park.',
-    status: 'Resolved',
-    category: 'Illegal Dumping',
-    severity: 'High'
-  },
-  {
-    id: 'CMP003',
-    date: '2023-10-22',
-    description: 'Street sweeper missed our lane.',
-    status: 'In Progress',
-    category: 'Street Cleaning',
-    severity: 'Low'
-  },
-];
+import { useComplaints } from '@/hooks/use-complaints';
 
 const statusVariant = {
   Resolved: 'default',
@@ -54,6 +29,9 @@ const statusVariant = {
 } as const;
 
 export default function ComplaintsPage() {
+  const { complaints } = useComplaints();
+  const userComplaints = complaints.filter(c => c.raisedBy === 'Citizen User');
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -80,7 +58,14 @@ export default function ComplaintsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {complaints.map((complaint) => (
+            {userComplaints.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center">
+                  You haven&apos;t reported any issues yet.
+                </TableCell>
+              </TableRow>
+            )}
+            {userComplaints.map((complaint) => (
               <TableRow key={complaint.id}>
                 <TableCell>{complaint.date}</TableCell>
                 <TableCell className="max-w-xs truncate">
