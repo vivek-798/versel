@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
 import type { Complaint } from "@/lib/types";
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, useCallback } from "react";
 
 // This is mock data. In a real application, you would fetch this from a database.
 const initialComplaints: Complaint[] = [
@@ -59,9 +59,9 @@ const ComplaintsContext = createContext<ComplaintsContextType | undefined>(undef
 export function ComplaintsProvider({ children }: { children: ReactNode }) {
     const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
 
-    const addComplaint = (complaint: Complaint) => {
+    const addComplaint = useCallback((complaint: Complaint) => {
         setComplaints(prevComplaints => [complaint, ...prevComplaints]);
-    };
+    }, []);
 
     return (
         <ComplaintsContext.Provider value={{ complaints, addComplaint }}>
