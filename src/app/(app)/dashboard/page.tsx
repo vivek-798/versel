@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowUpRight,
   Award,
+  Bell,
   CalendarClock,
   CalendarPlus,
   MessageSquarePlus,
@@ -37,6 +38,27 @@ const leaderboard = [
   { name: 'Charlie Brown', points: 120, avatar: 'https://picsum.photos/seed/u3/40/40' },
   { name: 'Diana Miller', points: 95, avatar: 'https://picsum.photos/seed/u4/40/40' },
 ];
+
+const notifications = [
+    {
+        id: 1,
+        title: 'Complaint Resolved',
+        description: 'Your complaint #CMP001 has been resolved.',
+        time: '2 hours ago',
+    },
+    {
+        id: 2,
+        title: 'Pickup Reminder',
+        description: 'Your special pickup is scheduled for tomorrow.',
+        time: '1 day ago',
+    },
+     {
+        id: 3,
+        title: 'New Reward',
+        description: 'You earned 20 points for reporting an issue.',
+        time: '3 days ago',
+    },
+]
 
 export default function DashboardPage() {
   const { pickups } = useScheduledPickups();
@@ -89,8 +111,39 @@ export default function DashboardPage() {
           </p>
         </CardContent>
       </Card>
+
+      <Card className="lg:col-span-2 xl:col-span-2">
+        <CardHeader>
+          <CardTitle>Recent Notifications</CardTitle>
+          <CardDescription>
+            Stay updated with the latest alerts.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {notifications.length > 0 ? (
+            <ul className="space-y-4">
+              {notifications.map(notification => (
+                <li key={notification.id} className="flex items-start gap-4">
+                  <div className='p-2 bg-primary/10 rounded-full'>
+                    <Bell className="h-4 w-4 text-primary flex-shrink-0" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">{notification.title}</p>
+                    <p className="text-sm text-muted-foreground">{notification.description}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+             <div className="text-center py-8 text-muted-foreground">
+                <p>You have no new notifications.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
       
-       <Card className="lg:col-span-2">
+       <Card className="lg:col-span-2 xl:col-span-2">
         <CardHeader>
           <CardTitle>Upcoming Scheduled Pickups</CardTitle>
           <CardDescription>
@@ -117,7 +170,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
       
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-4">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Trophy className="text-amber-500" /> Green Champion Leaderboard</CardTitle>
           <CardDescription>
