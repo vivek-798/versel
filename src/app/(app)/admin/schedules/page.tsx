@@ -1,0 +1,63 @@
+'use client';
+
+import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { format } from 'date-fns';
+
+export default function AdminSchedulesPage() {
+  const { pickups } = useScheduledPickups();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Scheduled Pickups</CardTitle>
+        <CardDescription>
+          View all special pickups scheduled by users.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Date</TableHead>
+              <TableHead>Time Slot</TableHead>
+              <TableHead>Address</TableHead>
+              <TableHead>Reason</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pickups.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center">
+                  No scheduled pickups yet.
+                </TableCell>
+              </TableRow>
+            )}
+            {pickups.map((pickup) => (
+              <TableRow key={pickup.id}>
+                <TableCell>{format(pickup.date, 'PPP')}</TableCell>
+                <TableCell>{pickup.timeSlot}</TableCell>
+                <TableCell>{pickup.address}</TableCell>
+                <TableCell>{pickup.occasion || 'N/A'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}

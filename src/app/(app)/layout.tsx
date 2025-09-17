@@ -62,11 +62,13 @@ const userNavItems = [
 const adminNavItems = [
   { href: '/admin/employees', icon: Users, label: 'Employees' },
   { href: '/admin/complaints', icon: Shield, label: 'All Complaints' },
+  { href: '/admin/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
 ];
 
 const employeeNavItems = [
   { href: '/employee/route', icon: Route, label: 'My Route' },
   { href: '/employee/complaints', icon: MessageSquareWarning, label: 'Assigned Complaints' },
+  { href: '/employee/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
 ];
 
 type UserRole = 'user' | 'admin' | 'employee';
