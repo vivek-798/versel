@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { triageComplaintAction, type TriageState } from '@/lib/actions';
-import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus } from 'lucide-react';
+import { AlertCircle, Bot, CheckCircle, Loader2, ImagePlus, MapPin, LocateFixed, Pin } from 'lucide-react';
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,10 +23,14 @@ function SubmitButton() {
   );
 }
 
+const mapImage = PlaceHolderImages.find(img => img.id === 'map-placeholder');
+
+
 export function ComplaintForm() {
   const initialState: TriageState = null;
   const [state, formAction] = useFormState(triageComplaintAction, initialState);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [location, setLocation] = useState('');
   const photoInputRef = React.useRef<HTMLInputElement>(null);
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,6 +47,7 @@ export function ComplaintForm() {
   };
 
   const handleFormAction = (formData: FormData) => {
+    formData.set('location', location);
     if (photoInputRef.current?.files?.[0]) {
       const file = photoInputRef.current.files[0];
       const reader = new FileReader();
@@ -54,46 +60,85 @@ export function ComplaintForm() {
       formAction(formData);
     }
   };
+  
+  const handleUseCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        setLocation(`Lat: ${position.coords.latitude}, Lon: ${position.coords.longitude}`);
+      });
+    } else {
+      alert("Geolocation is not supported by this browser.");
+    }
+  };
 
   return (
     <div className="space-y-6">
       <form action={handleFormAction} className="space-y-6">
+        <div className="space-y-2">
+            <Label htmlFor="description">Complaint Description</Label>
+            <Textarea
+              id="description"
+              name="description"
+              placeholder="e.g., There is a large pile of garbage bags on the corner of Main St and Park Ave that hasn't been picked up in days."
+              rows={5}
+              required
+            />
+        </div>
+
         <div className="grid md:grid-cols-2 gap-6">
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="description">Complaint Description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                placeholder="e.g., There is a large pile of garbage bags on the corner of Main St and Park Ave that hasn't been picked up in days."
-                rows={5}
-                required
-              />
+             <div className="space-y-2">
+                <Label htmlFor="location">Location</Label>
+                 <div className="flex gap-2 mb-2">
+                    <Button type="button" variant="outline" size="sm" onClick={handleUseCurrentLocation} >
+                        <LocateFixed className="mr-2 h-4 w-4" /> Use Current Location
+                    </Button>
+                    <Button type="button" variant="outline" size="sm">
+                        <Pin className="mr-2 h-4 w-4" /> Pin on Map
+                    </Button>
+                </div>
+                <Input
+                    id="location"
+                    name="location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Enter address or use location buttons"
+                    required
+                />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="location">Location (optional)</Label>
-              <Input
-                id="location"
-                name="location"
-                placeholder="e.g., Near the old library"
-              />
+              <Label htmlFor="photo">Upload Photo (optional)</Label>
+              <div className="flex items-center justify-center w-full">
+                <label htmlFor="photo" className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-muted/80">
+                  {photoPreview ? (
+                    <Image src={photoPreview} alt="Complaint preview" width={160} height={160} className="object-contain h-full w-full p-2" />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <ImagePlus className="w-8 h-8 mb-4 text-muted-foreground" />
+                      <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span></p>
+                      <p className="text-xs text-muted-foreground">PNG, JPG or GIF</p>
+                    </div>
+                  )}
+                  <Input id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} ref={photoInputRef} accept="image/*" />
+                </label>
+              </div>
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="photo">Upload Photo</Label>
-            <div className="flex items-center justify-center w-full">
-              <label htmlFor="photo" className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-muted/80">
-                {photoPreview ? (
-                  <Image src={photoPreview} alt="Complaint preview" width={192} height={192} className="object-contain h-full w-full p-2" />
-                ) : (
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <ImagePlus className="w-8 h-8 mb-4 text-muted-foreground" />
-                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                    <p className="text-xs text-muted-foreground">PNG, JPG or GIF</p>
-                  </div>
+             <Label>Map Preview</Label>
+              <div className="relative w-full h-full min-h-[280px] overflow-hidden rounded-lg border">
+                {mapImage && (
+                <Image
+                    src={mapImage.imageUrl}
+                    alt={mapImage.description}
+                    fill
+                    className="object-cover"
+                    data-ai-hint={mapImage.imageHint}
+                />
                 )}
-                <Input id="photo" name="photo" type="file" className="hidden" onChange={handlePhotoChange} ref={photoInputRef} accept="image/*" />
-              </label>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                    <MapPin className="h-8 w-8 text-red-500" />
+                </div>
             </div>
           </div>
         </div>

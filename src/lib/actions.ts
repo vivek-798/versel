@@ -10,7 +10,7 @@ const ComplaintFormSchema = z.object({
   complaintDescription: z
     .string()
     .min(20, { message: 'Please provide a more detailed description (at least 20 characters).' }),
-  userLocation: z.string().optional(),
+  userLocation: z.string().min(1, { message: 'Location is required.' }),
   photoDataUri: z.string().optional(),
 });
 
@@ -29,7 +29,7 @@ export async function triageComplaintAction(
 
   if (!validatedFields.success) {
     return {
-      error: validatedFields.error.flatten().fieldErrors.complaintDescription?.[0] || 'Invalid input.'
+      error: validatedFields.error.flatten().fieldErrors.complaintDescription?.[0] || validatedFields.error.flatten().fieldErrors.userLocation?.[0] || 'Invalid input.'
     };
   }
 
