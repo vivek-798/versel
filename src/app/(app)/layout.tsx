@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -203,15 +204,17 @@ function AppHeader() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen">
-        <AppSidebar />
-        <SidebarInset className="flex flex-col flex-1">
-          <AppHeader />
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-            {children}
-          </main>
-        </SidebarInset>
-      </div>
+      <ScheduledPickupsProvider>
+        <div className="flex min-h-screen">
+          <AppSidebar />
+          <SidebarInset className="flex flex-col flex-1">
+            <AppHeader />
+            <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+              {children}
+            </main>
+          </SidebarInset>
+        </div>
+      </ScheduledPickupsProvider>
     </SidebarProvider>
   );
 }

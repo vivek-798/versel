@@ -31,3 +31,11 @@ export type Facility = {
   address: string;
   distance: string;
 };
+
+export type ScheduledPickup = {
+  id: string;
+  date: Date;
+  timeSlot: string;
+  address: string;
+  occasion?: string;
+};

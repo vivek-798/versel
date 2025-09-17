@@ -23,17 +23,40 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { CalendarClock } from 'lucide-react';
 import React from 'react';
+import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
 
 export default function SchedulePage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [timeSlot, setTimeSlot] = React.useState('');
   const { toast } = useToast();
+  const { addPickup } = useScheduledPickups();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const address = formData.get('address') as string;
+    const occasion = formData.get('occasion') as string;
+
+    if (!date || !timeSlot || !address) {
+       toast({
+        title: "Incomplete Information",
+        description: "Please select a date, time slot, and provide an address.",
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    addPickup({ date, timeSlot, address, occasion });
+    
     toast({
       title: "Pickup Scheduled!",
       description: "Your special waste collection has been successfully scheduled.",
     });
+
+    // Reset form
+    setDate(new Date());
+    setTimeSlot('');
+    (e.target as HTMLFormElement).reset();
   };
 
   return (
@@ -66,16 +89,16 @@ export default function SchedulePage() {
               <div className="space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="time-slot">Preferred Time Slot</Label>
-                  <Select>
+                  <Select name="timeSlot" onValueChange={setTimeSlot} value={timeSlot}>
                     <SelectTrigger id="time-slot">
                       <SelectValue placeholder="Select a time" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="morning">Morning (8 AM - 12 PM)</SelectItem>
-                      <SelectItem value="afternoon">
+                      <SelectItem value="Morning (8 AM - 12 PM)">Morning (8 AM - 12 PM)</SelectItem>
+                      <SelectItem value="Afternoon (12 PM - 4 PM)">
                         Afternoon (12 PM - 4 PM)
                       </SelectItem>
-                      <SelectItem value="evening">Evening (4 PM - 8 PM)</SelectItem>
+                      <SelectItem value="Evening (4 PM - 8 PM)">Evening (4 PM - 8 PM)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -83,6 +106,7 @@ export default function SchedulePage() {
                   <Label htmlFor="address">Address</Label>
                   <Textarea
                     id="address"
+                    name="address"
                     placeholder="Enter your full address"
                     defaultValue="123 Green Way, Eco City, 12345"
                     required
@@ -90,7 +114,7 @@ export default function SchedulePage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="occasion">Reason for Pickup (optional)</Label>
-                  <Input id="occasion" placeholder="e.g., Birthday Party, Spring Cleaning" />
+                  <Input name="occasion" id="occasion" placeholder="e.g., Birthday Party, Spring Cleaning" />
                 </div>
               </div>
             </div>

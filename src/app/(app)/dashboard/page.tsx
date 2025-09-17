@@ -1,8 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Activity,
   ArrowUpRight,
   Award,
+  CalendarClock,
   CalendarPlus,
   MessageSquarePlus,
   Trophy,
@@ -24,6 +27,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
+import { format } from 'date-fns';
 
 const leaderboard = [
   { name: 'Alice Johnson', points: 250, avatar: 'https://picsum.photos/seed/u1/40/40' },
@@ -34,6 +39,7 @@ const leaderboard = [
 ];
 
 export default function DashboardPage() {
+  const { pickups } = useScheduledPickups();
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <Card className="lg:col-span-2 xl:col-span-3">
@@ -84,36 +90,33 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
       
-      <Card className="lg:col-span-2">
+       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>Notifications & Alerts</CardTitle>
+          <CardTitle>Upcoming Scheduled Pickups</CardTitle>
+          <CardDescription>
+            You have {pickups.length} upcoming special waste collection{pickups.length === 1 ? '' : 's'}.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="flex items-center gap-4">
-            <Activity className="h-6 w-6 text-primary" />
-            <div className="grid gap-1">
-              <p className="text-sm font-medium leading-none">
-                Waste collection vehicle is on its way!
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Expected arrival in ~15 minutes.
-              </p>
-            </div>
-          </div>
-           <div className="flex items-center gap-4">
-            <Activity className="h-6 w-6 text-accent-foreground" />
-            <div className="grid gap-1">
-              <p className="text-sm font-medium leading-none">
-                Tip of the day: Remember to rinse plastic containers before recycling.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                This helps in the recycling process.
-              </p>
-            </div>
-          </div>
+        <CardContent>
+          {pickups.length > 0 ? (
+            <ul className="space-y-3">
+              {pickups.map(pickup => (
+                <li key={pickup.id} className="flex items-start gap-4">
+                  <CalendarClock className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <p className="font-medium">{format(pickup.date, 'EEEE, MMMM d')}</p>
+                    <p className="text-sm text-muted-foreground">{pickup.timeSlot}</p>
+                    <p className="text-sm text-muted-foreground">{pickup.address}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No pickups scheduled.</p>
+          )}
         </CardContent>
       </Card>
-
+      
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Trophy className="text-amber-500" /> Green Champion Leaderboard</CardTitle>
