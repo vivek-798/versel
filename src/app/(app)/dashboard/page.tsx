@@ -1,0 +1,155 @@
+import Link from 'next/link';
+import {
+  Activity,
+  ArrowUpRight,
+  Award,
+  CalendarPlus,
+  MessageSquarePlus,
+  Trophy,
+} from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+const leaderboard = [
+  { name: 'Alice Johnson', points: 250, avatar: 'https://picsum.photos/seed/u1/40/40' },
+  { name: 'You', points: 180, avatar: 'https://picsum.photos/seed/13/40/40' },
+  { name: 'Bob Williams', points: 150, avatar: 'https://picsum.photos/seed/u2/40/40' },
+  { name: 'Charlie Brown', points: 120, avatar: 'https://picsum.photos/seed/u3/40/40' },
+  { name: 'Diana Miller', points: 95, avatar: 'https://picsum.photos/seed/u4/40/40' },
+];
+
+export default function DashboardPage() {
+  return (
+    <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <Card className="lg:col-span-2 xl:col-span-3">
+        <CardHeader>
+          <CardTitle>Welcome, Citizen User!</CardTitle>
+          <CardDescription>
+            Here&apos;s a quick overview of your EcoNexus activity.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid sm:grid-cols-2 gap-4">
+           <Link href="/complaints/new">
+            <Card className="hover:bg-muted/80 transition-colors">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Raise Complaint</CardTitle>
+                <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-muted-foreground">Report waste issues and earn points.</p>
+              </CardContent>
+            </Card>
+          </Link>
+          <Link href="/schedule">
+            <Card className="hover:bg-muted/80 transition-colors">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Schedule Pickup</CardTitle>
+                <CalendarPlus className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                 <p className="text-xs text-muted-foreground">Arrange a special waste collection.</p>
+              </CardContent>
+            </Card>
+          </Link>
+        </CardContent>
+      </Card>
+      
+      <Card className="lg:col-span-1 xl:col-span-1">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">
+            Reward Points
+          </CardTitle>
+          <Award className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">180</div>
+          <p className="text-xs text-muted-foreground">
+            +20 points this month
+          </p>
+        </CardContent>
+      </Card>
+      
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Notifications & Alerts</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          <div className="flex items-center gap-4">
+            <Activity className="h-6 w-6 text-primary" />
+            <div className="grid gap-1">
+              <p className="text-sm font-medium leading-none">
+                Waste collection vehicle is on its way!
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Expected arrival in ~15 minutes.
+              </p>
+            </div>
+          </div>
+           <div className="flex items-center gap-4">
+            <Activity className="h-6 w-6 text-accent-foreground" />
+            <div className="grid gap-1">
+              <p className="text-sm font-medium leading-none">
+                Tip of the day: Remember to rinse plastic containers before recycling.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                This helps in the recycling process.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Trophy className="text-amber-500" /> Green Champion Leaderboard</CardTitle>
+          <CardDescription>
+            Top contributors for this month. Keep up the great work!
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Rank</TableHead>
+                <TableHead>Citizen</TableHead>
+                <TableHead className="text-right">Points</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {leaderboard.map((user, index) => (
+                <TableRow key={user.name} className={user.name === 'You' ? 'bg-muted/80' : ''}>
+                  <TableCell className="font-medium">{index + 1}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <span className="font-medium">{user.name}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">{user.points}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

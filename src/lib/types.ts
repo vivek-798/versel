@@ -1,0 +1,33 @@
+export type Complaint = {
+  id: string;
+  date: string;
+  description: string;
+  status: 'Pending' | 'Resolved' | 'In Progress';
+  category: string;
+  severity: string;
+};
+
+export type DonationItem = {
+  id: string;
+  title: string;
+  description:string;
+  imageUrl: string;
+  imageHint: string;
+};
+
+export type EducationalVideo = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  imageHint: string;
+  type: 'adult' | 'child';
+};
+
+export type Facility = {
+  id: string;
+  name: string;
+  type: 'Biogas Plant' | 'Recycling Center' | 'Disposal Site';
+  address: string;
+  distance: string;
+};

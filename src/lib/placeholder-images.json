@@ -1,3 +1,82 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-landing",
+      "description": "A vibrant community garden with diverse people working together.",
+      "imageUrl": "https://picsum.photos/seed/1/600/400",
+      "imageHint": "community garden"
+    },
+    {
+      "id": "donation-1",
+      "description": "A stack of old books.",
+      "imageUrl": "https://picsum.photos/seed/2/400/300",
+      "imageHint": "books stack"
+    },
+    {
+      "id": "donation-2",
+      "description": "A vintage wooden chair.",
+      "imageUrl": "https://picsum.photos/seed/3/400/300",
+      "imageHint": "vintage chair"
+    },
+    {
+      "id": "donation-3",
+      "description": "A child's bicycle.",
+      "imageUrl": "https://picsum.photos/seed/4/400/300",
+      "imageHint": "child bicycle"
+    },
+    {
+      "id": "donation-4",
+      "description": "An old guitar.",
+      "imageUrl": "https://picsum.photos/seed/5/400/300",
+      "imageHint": "acoustic guitar"
+    },
+    {
+      "id": "education-adult-1",
+      "description": "A person sorting plastic bottles into a recycling bin.",
+      "imageUrl": "https://picsum.photos/seed/6/400/225",
+      "imageHint": "recycling plastic"
+    },
+    {
+      "id": "education-adult-2",
+      "description": "A diagram showing a composting process.",
+      "imageUrl": "https://picsum.photos/seed/7/400/225",
+      "imageHint": "compost diagram"
+    },
+    {
+      "id": "education-adult-3",
+      "description": "A worker at a recycling facility.",
+      "imageUrl": "https://picsum.photos/seed/8/400/225",
+      "imageHint": "recycling facility"
+    },
+    {
+      "id": "education-child-1",
+      "description": "A cartoon earth smiling.",
+      "imageUrl": "https://picsum.photos/seed/9/400/225",
+      "imageHint": "cartoon earth"
+    },
+    {
+      "id": "education-child-2",
+      "description": "Children planting a small tree.",
+      "imageUrl": "https://picsum.photos/seed/10/400/225",
+      "imageHint": "children planting"
+    },
+    {
+      "id": "education-child-3",
+      "description": "An animated video about separating waste into different colored bins.",
+      "imageUrl": "https://picsum.photos/seed/11/400/225",
+      "imageHint": "recycling animation"
+    },
+    {
+      "id": "map-placeholder",
+      "description": "A stylized map of a city with pins on it.",
+      "imageUrl": "https://picsum.photos/seed/12/800/600",
+      "imageHint": "city map"
+    },
+    {
+      "id": "user-avatar",
+      "description": "A placeholder for a user's avatar.",
+      "imageUrl": "https://picsum.photos/seed/13/40/40",
+      "imageHint": "person portrait"
+    }
+  ]
 }
