@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormStatus, useActionState } from 'react';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,7 +57,8 @@ export function ComplaintForm() {
         photoInputRef.current.value = "";
       }
     }
-  }, [state]); // remove addComplaint, location, photoPreview from deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]); 
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
