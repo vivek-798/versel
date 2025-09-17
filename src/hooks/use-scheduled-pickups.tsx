@@ -1,6 +1,6 @@
 "use client";
 
-import { ScheduledPickup } from "@/lib/types";
+import type { ScheduledPickup } from "@/lib/types";
 import { createContext, useContext, useState, ReactNode } from "react";
 
 interface ScheduledPickupsContextType {
@@ -15,7 +15,7 @@ export function ScheduledPickupsProvider({ children }: { children: ReactNode }) 
 
     const addPickup = (pickup: Omit<ScheduledPickup, 'id'>) => {
         const newPickup = { ...pickup, id: `pickup-${Date.now()}` };
-        setPickups(prevPickups => [...prevPickups, newPickup]);
+        setPickups(prevPickups => [newPickup, ...prevPickups]);
     };
 
     return (

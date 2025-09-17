@@ -41,4 +41,5 @@ export type ScheduledPickup = {
   timeSlot: string;
   address: string;
   occasion?: string;
+  username: string;
 };

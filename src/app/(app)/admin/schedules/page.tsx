@@ -37,12 +37,13 @@ export default function AdminSchedulesPage() {
               <TableHead>Time Slot</TableHead>
               <TableHead>Address</TableHead>
               <TableHead>Reason</TableHead>
+              <TableHead>Scheduled By</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {pickups.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
+                <TableCell colSpan={5} className="h-24 text-center">
                   No scheduled pickups yet.
                 </TableCell>
               </TableRow>
@@ -53,6 +54,7 @@ export default function AdminSchedulesPage() {
                 <TableCell>{pickup.timeSlot}</TableCell>
                 <TableCell>{pickup.address}</TableCell>
                 <TableCell>{pickup.occasion || 'N/A'}</TableCell>
+                <TableCell>{pickup.username}</TableCell>
               </TableRow>
             ))}
           </TableBody>

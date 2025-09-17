@@ -46,7 +46,7 @@ export default function SchedulePage() {
       return;
     }
 
-    addPickup({ date, timeSlot, address, occasion });
+    addPickup({ date, timeSlot, address, occasion, username: 'Citizen User' });
     
     toast({
       title: "Pickup Scheduled!",
