@@ -32,6 +32,8 @@ export function ComplaintForm() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [location, setLocation] = useState('');
   const photoInputRef = React.useRef<HTMLInputElement>(null);
+  const [pinPosition, setPinPosition] = useState({ x: 50, y: 50 });
+
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -64,11 +66,26 @@ export function ComplaintForm() {
   const handleUseCurrentLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((position) => {
-        setLocation(`Lat: ${position.coords.latitude}, Lon: ${position.coords.longitude}`);
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        setLocation(`Lat: ${lat.toFixed(6)}, Lon: ${lon.toFixed(6)}`);
+        // This is a mock conversion of lat/lon to pixel position on the map image
+        // In a real app, you would use a map library for this.
+        const x = ((lon + 180) / 360) * 100;
+        const y = ((90 - lat) / 180) * 100;
+        setPinPosition({ x, y });
       });
     } else {
       alert("Geolocation is not supported by this browser.");
     }
+  };
+
+  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setPinPosition({ x, y });
+    setLocation(`Pinned at ${x.toFixed(2)}%, ${y.toFixed(2)}% on map`);
   };
 
   return (
@@ -92,9 +109,6 @@ export function ComplaintForm() {
                  <div className="flex gap-2 mb-2">
                     <Button type="button" variant="outline" size="sm" onClick={handleUseCurrentLocation} >
                         <LocateFixed className="mr-2 h-4 w-4" /> Use Current Location
-                    </Button>
-                    <Button type="button" variant="outline" size="sm">
-                        <Pin className="mr-2 h-4 w-4" /> Pin on Map
                     </Button>
                 </div>
                 <Input
@@ -126,7 +140,10 @@ export function ComplaintForm() {
           </div>
           <div className="space-y-2">
              <Label>Map Preview</Label>
-              <div className="relative w-full h-full min-h-[280px] overflow-hidden rounded-lg border">
+              <div 
+                className="relative w-full h-full min-h-[280px] overflow-hidden rounded-lg border cursor-crosshair"
+                onClick={handleMapClick}
+              >
                 {mapImage && (
                 <Image
                     src={mapImage.imageUrl}
@@ -136,8 +153,8 @@ export function ComplaintForm() {
                     data-ai-hint={mapImage.imageHint}
                 />
                 )}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                    <MapPin className="h-8 w-8 text-red-500" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: `${pinPosition.y}%`, left: `${pinPosition.x}%` }}>
+                    <MapPin className="h-8 w-8 text-red-500 drop-shadow-lg" />
                 </div>
             </div>
           </div>
