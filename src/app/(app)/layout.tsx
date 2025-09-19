@@ -17,6 +17,7 @@ import {
   Users,
   Shield,
   Route,
+  Share2,
 } from 'lucide-react';
 import {
   SidebarProvider,
