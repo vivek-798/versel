@@ -46,10 +46,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(true);
             if (user) {
                 setUser(user);
-                const userDoc = await getDoc(doc(db, 'users', user.uid));
-                if (userDoc.exists()) {
-                    const data = userDoc.data() as UserProfile;
-                    setUserData(data);
+                // Special case for hardcoded admin user
+                if (user.email === 'admin@gmail.com') {
+                     setUserData({
+                        uid: 'admin-uid',
+                        email: 'admin@gmail.com',
+                        fullName: 'Admin',
+                        role: 'admin',
+                        houseNumber: '',
+                        roadNumber: '',
+                        street: '',
+                        city: '',
+                        pincode: '',
+                        state: '',
+                        mobileNumber: ''
+                    });
+                } else {
+                    const userDoc = await getDoc(doc(db, 'users', user.uid));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data() as UserProfile;
+                        setUserData(data);
+                    }
                 }
             } else {
                 setUser(null);
@@ -66,6 +83,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     const signIn = useCallback(async (email: string, pass: string): Promise<UserRole> => {
+        if (email === 'admin@gmail.com' && pass === 'admin798') {
+             try {
+                // We sign in to Firebase Auth to get a valid session, 
+                // but we might need to create the user if it doesn't exist.
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (error: any) {
+                if (error.code === 'auth/user-not-found') {
+                    // If the admin user doesn't exist in Firebase Auth, create it.
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                } else {
+                    // Re-throw other errors (e.g., wrong password)
+                    throw error;
+                }
+            }
+            return 'admin';
+        }
+
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
         if (!userDoc.exists()) {
