@@ -34,7 +34,7 @@ import { useAuth } from '@/hooks/use-auth';
 
 const leaderboard = [
   { name: 'Alice Johnson', points: 250, avatar: 'https://picsum.photos/seed/u1/40/40' },
-  { name: 'You', points: 180, avatar: 'https://picsum.photos/seed/13/40/40' },
+  { name: 'You', points: 0, avatar: 'https://picsum.photos/seed/13/40/40' },
   { name: 'Bob Williams', points: 150, avatar: 'https://picsum.photos/seed/u2/40/40' },
   { name: 'Charlie Brown', points: 120, avatar: 'https://picsum.photos/seed/u3/40/40' },
   { name: 'Diana Miller', points: 95, avatar: 'https://picsum.photos/seed/u4/40/40' },
@@ -108,9 +108,9 @@ export default function DashboardPage() {
           <Award className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">180</div>
+          <div className="text-2xl font-bold">0</div>
           <p className="text-xs text-muted-foreground">
-            +20 points this month
+            +0 points this month
           </p>
         </CardContent>
       </Card>
