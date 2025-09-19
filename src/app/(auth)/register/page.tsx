@@ -17,10 +17,12 @@ import { FormEvent, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export default function RegisterPage() {
   const { signUp } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -36,6 +38,10 @@ export default function RegisterPage() {
 
     try {
       await signUp(email, password, fullName);
+      toast({
+        title: 'Registration Successful',
+        description: "Welcome to EcoNexus! We're redirecting you to your dashboard.",
+      });
       router.push('/dashboard');
     } catch (err) {
       setError((err as Error).message);
