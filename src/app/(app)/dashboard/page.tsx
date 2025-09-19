@@ -10,7 +10,6 @@ import {
   CalendarPlus,
   MessageSquarePlus,
   Trophy,
-  Share2,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -71,15 +70,6 @@ export default function DashboardPage() {
   const updatedLeaderboard = leaderboard.map(user => 
     user.name === 'You' ? { ...user, points: userPoints } : user
   ).sort((a, b) => b.points - a.points);
-  
-  const handleWhatsAppShare = (notification: { title: string; description: string; }) => {
-    const message = `*${notification.title}*\n\n${notification.description}\n\n- Sent from EcoNexus`;
-    // Replace with the user's actual phone number from their profile if available
-    const phoneNumber = userData?.mobileNumber || '';
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-  };
-
 
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -151,15 +141,6 @@ export default function DashboardPage() {
                     <p className="text-sm text-muted-foreground">{notification.description}</p>
                     <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleWhatsAppShare(notification)}
-                    className="mt-1"
-                  >
-                    <Share2 className="mr-2 h-3 w-3" />
-                    Share
-                  </Button>
                 </li>
               ))}
             </ul>
