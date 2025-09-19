@@ -1,33 +1,52 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Calendar, CalendarClock, HeartHandshake, MapPin, MessageSquareWarning } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  ArrowRight,
+  Calendar,
+  CalendarClock,
+  HeartHandshake,
+  MapPin,
+  MessageSquareWarning,
+  Shield,
+  User,
+  UserCog,
+} from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-const heroImage = PlaceHolderImages.find(img => img.id === 'hero-landing');
-const donationImage1 = PlaceHolderImages.find(img => img.id === 'donation-2');
-const donationImage2 = PlaceHolderImages.find(img => img.id === 'donation-4');
+const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-landing');
+const donationImage1 = PlaceHolderImages.find((img) => img.id === 'donation-2');
+const donationImage2 = PlaceHolderImages.find((img) => img.id === 'donation-4');
 
 const campaigns = [
   {
     title: 'Community Park Clean-Up',
     date: 'Saturday, Nov 18, 2023',
     location: 'Central Park',
-    description: 'Join us to clean up and beautify our beloved Central Park. Gloves and bags will be provided.',
+    description:
+      'Join us to clean up and beautify our beloved Central Park. Gloves and bags will be provided.',
   },
   {
     title: 'Recycling Drive',
     date: 'Sunday, Nov 26, 2023',
     location: 'City Mall Parking Lot',
-    description: 'Bring your plastics, glass, and paper for our city-wide recycling drive. Let\'s make recycling a habit!',
+    description:
+      "Bring your plastics, glass, and paper for our city-wide recycling drive. Let's make recycling a habit!",
   },
   {
     title: 'Tree Planting Day',
     date: 'Saturday, Dec 2, 2023',
     location: 'Greenwood Forest Trail',
-    description: 'Help us plant 500 new saplings to restore our local green cover. A great activity for the whole family.',
+    description:
+      'Help us plant 500 new saplings to restore our local green cover. A great activity for the whole family.',
   },
 ];
 
@@ -37,25 +56,30 @@ export default function Home() {
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight text-foreground">EcoNexus</span>
+          <span className="text-xl font-bold tracking-tight text-foreground">
+            EcoNexus
+          </span>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link href="#features" className="hover:text-primary transition-colors">
+          <Link
+            href="#features"
+            className="hover:text-primary transition-colors"
+          >
             Features
           </Link>
           <Link href="/education" className="hover:text-primary transition-colors">
             Learn
           </Link>
-           <Link href="/facilities" className="hover:text-primary transition-colors">
+          <Link href="/facilities" className="hover:text-primary transition-colors">
             Facilities
           </Link>
         </nav>
         <div className="flex items-center gap-4">
           <Button variant="ghost" asChild>
-            <Link href="/login">Login</Link>
+            <Link href="/login/user">Login</Link>
           </Button>
           <Button asChild>
-            <Link href="/register">
+            <Link href="/register/user">
               Get Started <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
@@ -70,20 +94,43 @@ export default function Home() {
                 Smarter Waste Management for a Cleaner Tomorrow
               </h1>
               <p className="text-lg text-muted-foreground">
-                EcoNexus connects communities for efficient waste collection, complaint resolution, and promoting a sustainable lifestyle. Join us in making our world greener.
+                EcoNexus connects communities for efficient waste collection,
+                complaint resolution, and promoting a sustainable lifestyle.
+                Join us in making our world greener.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" asChild>
-                  <Link href="/register">Join the Movement</Link>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Button size="lg" asChild className="h-auto py-4">
+                  <Link href="/login/user" className='flex flex-col items-start'>
+                    <div className='flex items-center gap-2'>
+                        <User className="h-5 w-5" />
+                        <span className='font-bold text-lg'>User</span>
+                    </div>
+                    <span className='font-normal text-sm'>Login or Register</span>
+                  </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild>
-                  <Link href="#features">Learn More</Link>
+                 <Button size="lg" asChild variant="outline" className="h-auto py-4">
+                  <Link href="/login/employee" className='flex flex-col items-start'>
+                     <div className='flex items-center gap-2'>
+                        <UserCog className="h-5 w-5" />
+                        <span className='font-bold text-lg'>Employee</span>
+                    </div>
+                    <span className='font-normal text-sm'>Login to your portal</span>
+                  </Link>
+                </Button>
+                 <Button size="lg" asChild variant="secondary" className="h-auto py-4">
+                  <Link href="/login/admin" className='flex flex-col items-start'>
+                     <div className='flex items-center gap-2'>
+                        <Shield className="h-5 w-5" />
+                        <span className='font-bold text-lg'>Admin</span>
+                    </div>
+                    <span className='font-normal text-sm'>Access dashboard</span>
+                  </Link>
                 </Button>
               </div>
             </div>
             <div className="relative">
               {heroImage && (
-                 <Image
+                <Image
                   src={heroImage.imageUrl}
                   alt={heroImage.description}
                   width={600}
@@ -99,9 +146,12 @@ export default function Home() {
         <section id="features" className="bg-card py-20 md:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center space-y-4 mb-12">
-              <h2 className="text-3xl md:text-4xl font-headline font-bold">A Nexus of Eco-Friendly Solutions</h2>
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                A Nexus of Eco-Friendly Solutions
+              </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Everything you need to manage waste responsibly and contribute to a healthier planet, all in one place.
+                Everything you need to manage waste responsibly and contribute
+                to a healthier planet, all in one place.
               </p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
@@ -114,33 +164,38 @@ export default function Home() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    Instantly report illegal dumping or missed collections. Our AI triages your complaint, and you earn reward points for helping keep your city clean.
+                    Instantly report illegal dumping or missed collections. Our
+                    AI triages your complaint, and you earn reward points for
+                    helping keep your city clean.
                   </p>
                 </CardContent>
               </Card>
               <Card className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader className="flex flex-row items-center gap-4">
-                   <div className="p-3 rounded-full bg-primary/10 text-primary">
+                  <div className="p-3 rounded-full bg-primary/10 text-primary">
                     <CalendarClock className="h-6 w-6" />
                   </div>
                   <CardTitle>Schedule Pickups</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    Hosting an event? Schedule a special waste pickup at your convenience. A clean home is just a few clicks away.
+                    Hosting an event? Schedule a special waste pickup at your
+                    convenience. A clean home is just a few clicks away.
                   </p>
                 </CardContent>
               </Card>
               <Card className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader className="flex flex-row items-center gap-4">
-                   <div className="p-3 rounded-full bg-primary/10 text-primary">
+                  <div className="p-3 rounded-full bg-primary/10 text-primary">
                     <HeartHandshake className="h-6 w-6" />
                   </div>
                   <CardTitle>Donate & Discover</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    Give pre-loved items a new life. Post things you no longer need on our donation platform and help reduce landfill waste.
+                    Give pre-loved items a new life. Post things you no longer
+                    need on our donation platform and help reduce landfill
+                    waste.
                   </p>
                 </CardContent>
               </Card>
@@ -152,9 +207,14 @@ export default function Home() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div className="space-y-6">
-                <h2 className="text-3xl md:text-4xl font-headline font-bold">Give Your Items a Second Life</h2>
+                <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                  Give Your Items a Second Life
+                </h2>
                 <p className="text-lg text-muted-foreground">
-                  Don't throw away what someone else might treasure. Our donation platform makes it easy to find a new home for your gently used items, reducing waste and supporting your community.
+                  Don't throw away what someone else might treasure. Our
+                  donation platform makes it easy to find a new home for your
+                  gently used items, reducing waste and supporting your
+                  community.
                 </p>
                 <Button size="lg" asChild>
                   <Link href="/donations">
@@ -180,7 +240,7 @@ export default function Home() {
                     width={300}
                     height={400}
                     className="rounded-xl shadow-lg object-cover mt-8"
-                     data-ai-hint={donationImage2.imageHint}
+                    data-ai-hint={donationImage2.imageHint}
                   />
                 )}
               </div>
@@ -191,9 +251,12 @@ export default function Home() {
         <section id="campaigns" className="bg-card py-20 md:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center space-y-4 mb-12">
-              <h2 className="text-3xl md:text-4xl font-headline font-bold">Upcoming Green Campaigns</h2>
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                Upcoming Green Campaigns
+              </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Get involved in local initiatives to create a cleaner, greener neighborhood.
+                Get involved in local initiatives to create a cleaner, greener
+                neighborhood.
               </p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
@@ -211,7 +274,9 @@ export default function Home() {
                       <MapPin className="h-4 w-4" />
                       <span>{campaign.location}</span>
                     </div>
-                    <p className="text-muted-foreground text-sm">{campaign.description}</p>
+                    <p className="text-muted-foreground text-sm">
+                      {campaign.description}
+                    </p>
                     <Button variant="secondary" className="w-full">
                       I'm Interested
                     </Button>
@@ -221,7 +286,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
       </main>
 
       <footer className="bg-card border-t">

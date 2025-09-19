@@ -56,7 +56,7 @@ export type UserProfile = {
   uid: string;
   email: string;
   fullName: string;
-  role: 'user' | 'admin' | 'employee';
+  role: 'user';
   houseNumber: string;
   roadNumber: string;
   street: string;
@@ -66,3 +66,20 @@ export type UserProfile = {
   mobileNumber: string;
   points?: number;
 };
+
+export type EmployeeProfile = {
+  uid: string;
+  email: string;
+  fullName: string;
+  role: 'employee';
+  employeeId: string;
+  joiningDate: string;
+  assignedRoute: string;
+}
+
+export type AdminProfile = {
+    uid: string;
+    email: string;
+    fullName: string;
+    role: 'admin';
+}

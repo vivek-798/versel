@@ -19,15 +19,15 @@ import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, EmployeeProfile } from '@/lib/types';
 
 export type UserRole = 'user' | 'admin' | 'employee';
 
 interface AuthContextType {
     user: User | null;
-    userData: UserProfile | null;
+    userData: UserProfile | EmployeeProfile | null;
     loading: boolean;
-    signIn: (email: string, pass: string) => Promise<UserRole>;
+    signIn: (email: string, pass: string, role: UserRole) => Promise<UserRole>;
     signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
     addPoints: (userId: string, points: number) => Promise<void>;
@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
-    const [userData, setUserData] = useState<UserProfile | null>(null);
+    const [userData, setUserData] = useState<UserProfile | EmployeeProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
@@ -47,51 +47,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(true);
             if (user) {
                 setUser(user);
-                // Special case for hardcoded admin user
+                
+                // Check all potential user types
+                const userDocRef = doc(db, 'users', user.uid);
+                const employeeDocRef = doc(db, 'employees', user.uid);
+                
+                const userDoc = await getDoc(userDocRef);
+                const employeeDoc = await getDoc(employeeDocRef);
+
+                let profile: UserProfile | EmployeeProfile | null = null;
+                let role: UserRole = 'user';
+
                 if (user.email === 'admin@gmail.com') {
-                     setUserData({
+                    profile = {
                         uid: 'admin-uid',
                         email: 'admin@gmail.com',
                         fullName: 'Admin',
                         role: 'admin',
-                        houseNumber: '',
-                        roadNumber: '',
-                        street: '',
-                        city: '',
-                        pincode: '',
-                        state: '',
-                        mobileNumber: ''
-                    });
-                } else if (user.email === 'employee@gmail.com') {
-                    setUserData({
-                       uid: 'employee-uid',
-                       email: 'employee@gmail.com',
-                       fullName: 'Employee',
-                       role: 'employee',
-                       houseNumber: '',
-                       roadNumber: '',
-                       street: '',
-                       city: '',
-                       pincode: '',
-                       state: '',
-                       mobileNumber: ''
-                   });
-               } else {
-                    const userDocRef = doc(db, 'users', user.uid);
-                    const unsubscribeUser = onSnapshot(userDocRef, (doc) => {
-                         if (doc.exists()) {
-                            const data = doc.data() as UserProfile;
-                            setUserData(data);
+                    };
+                    role = 'admin';
+                } else if (employeeDoc.exists()) {
+                    profile = employeeDoc.data() as EmployeeProfile;
+                    role = 'employee';
+                } else if (userDoc.exists()) {
+                    profile = userDoc.data() as UserProfile;
+                    role = 'user';
+                }
+                
+                setUserData(profile);
+                
+                if (profile) {
+                    const collection = profile.role === 'employee' ? 'employees' : 'users';
+                    const docRef = doc(db, collection, user.uid);
+                    onSnapshot(docRef, (doc) => {
+                        if (doc.exists()) {
+                            setUserData(doc.data() as UserProfile | EmployeeProfile);
                         }
                     });
-                    // In a real app, you might want to return this unsubscribe function
-                    // from the outer useEffect to clean it up properly.
-               }
+                }
             } else {
                 setUser(null);
                 setUserData(null);
                  if (!pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
-                    router.push('/login');
+                    router.push('/login/user');
                 }
             }
             setLoading(false);
@@ -102,8 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [router]);
 
 
-    const signIn = useCallback(async (email: string, pass: string): Promise<UserRole> => {
-        if (email === 'admin@gmail.com' && pass === 'admin798') {
+    const signIn = useCallback(async (email: string, pass: string, role: UserRole): Promise<UserRole> => {
+        if (role === 'admin') {
+            if (email !== 'admin@gmail.com' || pass !== 'admin798') throw new Error('Invalid admin credentials.');
              try {
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (error: any) {
@@ -116,23 +115,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return 'admin';
         }
         
-        if (email === 'employee@gmail.com' && pass === 'employee798') {
-            try {
-               await signInWithEmailAndPassword(auth, email, pass);
-           } catch (error: any) {
-               if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-                   await createUserWithEmailAndPassword(auth, email, pass);
-               } else {
-                   throw error;
-               }
-           }
-           return 'employee';
-       }
-
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
-        const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
+        const collection = role === 'employee' ? 'employees' : 'users';
+        const userDoc = await getDoc(doc(db, collection, userCredential.user.uid));
+        
         if (!userDoc.exists()) {
-            throw new Error('User data not found.');
+            await signOut(auth); // Sign out if profile doesn't exist in the correct collection
+            throw new Error(`User not found as a ${role}.`);
         }
         return userDoc.data().role as UserRole;
     }, []);
@@ -153,13 +142,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             mobileNumber,
             points: 0,
         });
+        // Sign out immediately after registration
+        await signOut(auth);
     }, []);
 
     const logOut = useCallback(async () => {
         await signOut(auth);
         setUserData(null);
         setUser(null);
-        router.push('/login');
+        router.push('/login/user');
     }, [router]);
     
     const addPoints = useCallback(async (userId: string, points: number) => {
@@ -179,7 +170,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         addPoints
     };
 
-    if (loading && !pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
+    const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register') || pathname === '/';
+    if (loading && !isAuthPage) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-background">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
