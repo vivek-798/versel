@@ -16,31 +16,38 @@ import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    if (email === 'admin@gmail.com' && password === '798') {
-      toast({ title: 'Login Successful', description: 'Redirecting to admin dashboard...' });
-      router.push('/admin/employees');
-    } else if (email === 'employee@gmail.com' && password === '798') {
-      toast({ title: 'Login Successful', description: 'Redirecting to employee dashboard...' });
-      router.push('/employee/route');
-    } else if (email && password) {
-      // For any other valid-looking credentials, treat as a regular user
-      toast({ title: 'Login Successful', description: 'Redirecting to your dashboard...' });
-      router.push('/dashboard');
-    } else {
-      setError('Invalid email or password.');
+    try {
+      const userRole = await signIn(email, password);
+      toast({ title: 'Login Successful', description: 'Redirecting...' });
+      
+      if (userRole === 'admin') {
+        router.push('/admin/employees');
+      } else if (userRole === 'employee') {
+        router.push('/employee/route');
+      } else {
+        router.push('/dashboard');
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -93,7 +100,8 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Login
           </Button>
         </form>

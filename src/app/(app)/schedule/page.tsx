@@ -49,18 +49,27 @@ export default function SchedulePage() {
       return;
     }
 
-    await addPickup({ date, timeSlot, address, occasion, username: 'Citizen User' });
-    
-    toast({
-      title: "Pickup Scheduled!",
-      description: "Your special waste collection has been successfully scheduled.",
-    });
+    try {
+      await addPickup({ date, timeSlot, address, occasion });
+      
+      toast({
+        title: "Pickup Scheduled!",
+        description: "Your special waste collection has been successfully scheduled.",
+      });
 
-    // Reset form
-    setDate(new Date());
-    setTimeSlot('');
-    (e.target as HTMLFormElement).reset();
-    setIsSubmitting(false);
+      // Reset form
+      setDate(new Date());
+      setTimeSlot('');
+      (e.target as HTMLFormElement).reset();
+    } catch (error) {
+       toast({
+        title: "Error",
+        description: (error as Error).message,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

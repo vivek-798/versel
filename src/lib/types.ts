@@ -2,12 +2,13 @@ import type { Timestamp } from 'firebase/firestore';
 
 export type Complaint = {
   id: string;
+  userId: string;
   date: string; // Keep as string for simplicity, can be ISO string
   description: string;
   status: 'Pending' | 'Resolved' | 'In Progress';
   category: string;
   severity: string;
-  raisedBy?: string;
+  raisedBy: string;
   location?: string;
   imageUrl?: string;
 };
@@ -39,6 +40,7 @@ export type Facility = {
 
 export type ScheduledPickup = {
   id: string;
+  userId: string;
   date: Date;
   timeSlot: string;
   address: string;
@@ -48,4 +50,11 @@ export type ScheduledPickup = {
 
 export type FirestoreScheduledPickup = Omit<ScheduledPickup, 'id' | 'date'> & {
   date: Timestamp;
+};
+
+export type UserProfile = {
+  uid: string;
+  email: string;
+  fullName: string;
+  role: 'user' | 'admin' | 'employee';
 };

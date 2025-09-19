@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/table';
 import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
 import { format } from 'date-fns';
+import { useAuth } from '@/hooks/use-auth';
 
 const leaderboard = [
   { name: 'Alice Johnson', points: 250, avatar: 'https://picsum.photos/seed/u1/40/40' },
@@ -62,11 +63,13 @@ const notifications = [
 
 export default function DashboardPage() {
   const { pickups } = useScheduledPickups();
+  const { userData } = useAuth();
+
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <Card className="lg:col-span-2 xl:col-span-3">
         <CardHeader>
-          <CardTitle>Welcome, Citizen User!</CardTitle>
+          <CardTitle>Welcome, {userData?.fullName || 'User'}!</CardTitle>
           <CardDescription>
             Here&apos;s a quick overview of your EcoNexus activity.
           </CardDescription>

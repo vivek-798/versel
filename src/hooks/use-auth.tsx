@@ -1,0 +1,123 @@
+'use client';
+
+import { 
+    createContext, 
+    useContext, 
+    useState, 
+    useEffect, 
+    ReactNode,
+    useCallback
+} from 'react';
+import { 
+    onAuthStateChanged, 
+    User, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    signOut 
+} from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { useRouter, usePathname } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+
+export type UserRole = 'user' | 'admin' | 'employee';
+
+interface AuthContextType {
+    user: User | null;
+    userData: {
+        fullName: string;
+        role: UserRole;
+    } | null;
+    loading: boolean;
+    signIn: (email: string, pass: string) => Promise<UserRole>;
+    signUp: (email: string, pass: string, fullName: string) => Promise<void>;
+    logOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [user, setUser] = useState<User | null>(null);
+    const [userData, setUserData] = useState<{ fullName: string; role: UserRole } | null>(null);
+    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+    const pathname = usePathname();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            setLoading(true);
+            if (user) {
+                setUser(user);
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) {
+                    const data = userDoc.data() as { fullName: string; role: UserRole };
+                    setUserData(data);
+                }
+            } else {
+                setUser(null);
+                setUserData(null);
+                 if (!pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
+                    router.push('/login');
+                }
+            }
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [router, pathname]);
+
+
+    const signIn = useCallback(async (email: string, pass: string): Promise<UserRole> => {
+        const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+        const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
+        if (!userDoc.exists()) {
+            throw new Error('User data not found.');
+        }
+        return userDoc.data().role as UserRole;
+    }, []);
+
+    const signUp = useCallback(async (email: string, pass: string, fullName: string) => {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, 'users', userCredential.user.uid), {
+            fullName,
+            email,
+            role: 'user'
+        });
+    }, []);
+
+    const logOut = useCallback(async () => {
+        await signOut(auth);
+        router.push('/login');
+    }, [router]);
+
+    const value = {
+        user,
+        userData,
+        loading,
+        signIn,
+        signUp,
+        logOut,
+    };
+
+    if (loading && !pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-background">
+                <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            </div>
+        );
+    }
+
+    return (
+        <AuthContext.Provider value={value}>
+            {children}
+        </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    const context = useContext(AuthContext);
+    if (context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }
+    return context;
+}

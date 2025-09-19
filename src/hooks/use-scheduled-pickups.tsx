@@ -9,13 +9,13 @@ import {
   useCallback,
   useEffect,
 } from 'react';
-import { db } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, query, orderBy } from "firebase/firestore";
-import { format } from 'date-fns';
+import { useAuth } from './use-auth';
 
 interface ScheduledPickupsContextType {
   pickups: ScheduledPickup[];
-  addPickup: (pickup: Omit<ScheduledPickup, 'id'>) => Promise<void>;
+  addPickup: (pickup: Omit<ScheduledPickup, 'id' | 'userId' | 'username'>) => Promise<void>;
   loading: boolean;
 }
 
@@ -26,8 +26,14 @@ const ScheduledPickupsContext = createContext<
 export function ScheduledPickupsProvider({ children }: { children: ReactNode }) {
   const [pickups, setPickups] = useState<ScheduledPickup[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user, userData } = useAuth();
 
   useEffect(() => {
+    if (!user) {
+        setPickups([]);
+        setLoading(false);
+        return;
+    }
     setLoading(true);
     const q = query(collection(db, "scheduledPickups"), orderBy("date", "desc"));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -48,15 +54,23 @@ export function ScheduledPickupsProvider({ children }: { children: ReactNode }) 
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
-  const addPickup = useCallback(async (pickupData: Omit<ScheduledPickup, 'id'>) => {
+  const addPickup = useCallback(async (pickupData: Omit<ScheduledPickup, 'id' | 'userId' | 'username'>) => {
+    if (!user || !userData) {
+      throw new Error("You must be logged in to schedule a pickup.");
+    }
     try {
-      await addDoc(collection(db, "scheduledPickups"), pickupData);
+      const newPickupData = {
+        ...pickupData,
+        userId: user.uid,
+        username: userData.fullName
+      };
+      await addDoc(collection(db, "scheduledPickups"), newPickupData);
     } catch (error) {
       console.error("Error adding scheduled pickup: ", error);
     }
-  }, []);
+  }, [user, userData]);
 
   return (
     <ScheduledPickupsContext.Provider value={{ pickups, addPickup, loading }}>

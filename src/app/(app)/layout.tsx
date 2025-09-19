@@ -45,8 +45,8 @@ import {
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
-import { useState, useEffect } from 'react';
 import { ComplaintsProvider } from '@/hooks/use-complaints';
+import { AuthProvider, useAuth } from '@/hooks/use-auth';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -71,34 +71,17 @@ const employeeNavItems = [
   { href: '/employee/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
 ];
 
-type UserRole = 'user' | 'admin' | 'employee';
-
 function AppSidebar() {
   const pathname = usePathname();
-  const [role, setRole] = useState<UserRole>('user');
-  const [userName, setUserName] = useState('Citizen User');
-  const [userEmail, setUserEmail] = useState('user@email.com');
-
-  useEffect(() => {
-    if (pathname.startsWith('/admin')) {
-      setRole('admin');
-      setUserName('Admin User');
-      setUserEmail('admin@gmail.com');
-    } else if (pathname.startsWith('/employee')) {
-      setRole('employee');
-      setUserName('Employee User');
-      setUserEmail('employee@gmail.com');
-    } else {
-      setRole('user');
-       setUserName('Citizen User');
-      setUserEmail('user@email.com');
-    }
-  }, [pathname]);
-
+  const { userData, user, logOut } = useAuth();
+  const role = userData?.role;
+  const userName = userData?.fullName ?? '...';
+  const userEmail = user?.email ?? '...';
 
   const isActive = (href: string) => {
-    // Exact match for dashboard, prefix for others.
-    if (href === '/dashboard' || href === '/admin/employees' || href === '/employee/route') {
+    // Exact match for dashboard-like pages, prefix for others.
+    const exactMatches = ['/dashboard', '/admin/employees', '/employee/route'];
+    if (exactMatches.includes(href)) {
       return pathname === href;
     }
     return pathname.startsWith(href);
@@ -207,12 +190,10 @@ function AppSidebar() {
               <span>Profile</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <Link href="/">
-              <DropdownMenuItem>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
-              </DropdownMenuItem>
-            </Link>
+            <DropdownMenuItem onClick={logOut}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Log out</span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>
@@ -238,20 +219,22 @@ function AppHeader() {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
-      <ComplaintsProvider>
-        <ScheduledPickupsProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <SidebarInset className="flex flex-col flex-1">
-              <AppHeader />
-              <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-                {children}
-              </main>
-            </SidebarInset>
-          </div>
-        </ScheduledPickupsProvider>
-      </ComplaintsProvider>
-    </SidebarProvider>
+    <AuthProvider>
+      <SidebarProvider>
+        <ComplaintsProvider>
+          <ScheduledPickupsProvider>
+            <div className="flex min-h-screen">
+              <AppSidebar />
+              <SidebarInset className="flex flex-col flex-1">
+                <AppHeader />
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+                  {children}
+                </main>
+              </SidebarInset>
+            </div>
+          </ScheduledPickupsProvider>
+        </ComplaintsProvider>
+      </SidebarProvider>
+    </AuthProvider>
   );
 }
