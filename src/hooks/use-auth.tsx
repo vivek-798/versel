@@ -52,11 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 const userDocRef = doc(db, 'users', user.uid);
                 const employeeDocRef = doc(db, 'employees', user.uid);
                 
-                const userDoc = await getDoc(userDocRef);
-                const employeeDoc = await getDoc(employeeDocRef);
-
                 let profile: UserProfile | EmployeeProfile | null = null;
-                let role: UserRole = 'user';
 
                 if (user.email === 'admin@gmail.com') {
                     profile = {
@@ -65,26 +61,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         fullName: 'Admin',
                         role: 'admin',
                     };
-                    role = 'admin';
-                } else if (employeeDoc.exists()) {
-                    profile = employeeDoc.data() as EmployeeProfile;
-                    role = 'employee';
-                } else if (userDoc.exists()) {
-                    profile = userDoc.data() as UserProfile;
-                    role = 'user';
+                } else {
+                    const userDoc = await getDoc(userDocRef);
+                    const employeeDoc = await getDoc(employeeDocRef);
+                    if (employeeDoc.exists()) {
+                        profile = employeeDoc.data() as EmployeeProfile;
+                    } else if (userDoc.exists()) {
+                        profile = userDoc.data() as UserProfile;
+                    }
                 }
                 
                 setUserData(profile);
                 
-                if (profile) {
+                if (profile && profile.role !== 'admin') {
                     const collection = profile.role === 'employee' ? 'employees' : 'users';
                     const docRef = doc(db, collection, user.uid);
-                    onSnapshot(docRef, (doc) => {
-                        if (doc.exists()) {
-                            setUserData(doc.data() as UserProfile | EmployeeProfile);
+                    const unsubscribeUser = onSnapshot(docRef, (doc) => {
+                         if (doc.exists()) {
+                            const data = doc.data() as UserProfile | EmployeeProfile;
+                            setUserData(data);
                         }
                     });
+                     // Note: We are not returning unsubscribeUser because onAuthStateChanged only expects one unsubscribe function.
+                     // This is a simplification for this app's lifecycle. In a more complex app, you might manage these subscriptions differently.
                 }
+
             } else {
                 setUser(null);
                 setUserData(null);
@@ -101,20 +102,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     const signIn = useCallback(async (email: string, pass: string, role: UserRole): Promise<UserRole> => {
+        // Handle Admin Login
         if (role === 'admin') {
-            if (email !== 'admin@gmail.com' || pass !== 'admin798') throw new Error('Invalid admin credentials.');
-             try {
+            if (email !== 'admin@gmail.com' || pass !== 'admin798') {
+                throw new Error('Invalid admin credentials.');
+            }
+            try {
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (error: any) {
-                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                if (error.code === 'auth/user-not-found') {
                     await createUserWithEmailAndPassword(auth, email, pass);
-                } else {
+                } else if (error.code === 'auth/invalid-credential') {
+                     throw new Error('Invalid admin credentials.');
+                }
+                 else {
                     throw error;
                 }
             }
             return 'admin';
         }
+
+        // Handle Employee Login
+        if (role === 'employee') {
+             if (email === 'employee@gmail.com' && pass === 'employee798') {
+                 try {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                } catch (error: any) {
+                    if (error.code === 'auth/user-not-found') {
+                        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                         await setDoc(doc(db, 'employees', cred.user.uid), {
+                            uid: cred.user.uid,
+                            fullName: 'Default Employee',
+                            email: email,
+                            role: 'employee',
+                            employeeId: 'EMP001',
+                            joiningDate: new Date().toISOString().split('T')[0],
+                            assignedRoute: 'Default Route',
+                        });
+                    } else if (error.code === 'auth/invalid-credential') {
+                        throw new Error('Invalid employee credentials.');
+                    } else {
+                        throw error;
+                    }
+                }
+                return 'employee';
+            }
+        }
         
+        // Handle General User and other Employee Login
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         const collection = role === 'employee' ? 'employees' : 'users';
         const userDoc = await getDoc(doc(db, collection, userCredential.user.uid));
