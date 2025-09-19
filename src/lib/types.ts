@@ -57,4 +57,10 @@ export type UserProfile = {
   email: string;
   fullName: string;
   role: 'user' | 'admin' | 'employee';
+  roadNumber: string;
+  street: string;
+  city: string;
+  pincode: string;
+  state: string;
+  mobileNumber: string;
 };

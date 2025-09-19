@@ -19,18 +19,16 @@ import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import type { UserProfile } from '@/lib/types';
 
 export type UserRole = 'user' | 'admin' | 'employee';
 
 interface AuthContextType {
     user: User | null;
-    userData: {
-        fullName: string;
-        role: UserRole;
-    } | null;
+    userData: UserProfile | null;
     loading: boolean;
     signIn: (email: string, pass: string) => Promise<UserRole>;
-    signUp: (email: string, pass: string, fullName: string) => Promise<void>;
+    signUp: (email: string, pass: string, fullName: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
 }
 
@@ -38,7 +36,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
-    const [userData, setUserData] = useState<{ fullName: string; role: UserRole } | null>(null);
+    const [userData, setUserData] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
@@ -50,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setUser(user);
                 const userDoc = await getDoc(doc(db, 'users', user.uid));
                 if (userDoc.exists()) {
-                    const data = userDoc.data() as { fullName: string; role: UserRole };
+                    const data = userDoc.data() as UserProfile;
                     setUserData(data);
                 }
             } else {
@@ -76,12 +74,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return userDoc.data().role as UserRole;
     }, []);
 
-    const signUp = useCallback(async (email: string, pass: string, fullName: string) => {
+    const signUp = useCallback(async (email: string, pass: string, fullName: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => {
         const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
         await setDoc(doc(db, 'users', userCredential.user.uid), {
+            uid: userCredential.user.uid,
             fullName,
             email,
-            role: 'user'
+            role: 'user',
+            roadNumber,
+            street,
+            city,
+            pincode,
+            state,
+            mobileNumber,
         });
     }, []);
 

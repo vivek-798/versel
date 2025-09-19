@@ -35,9 +35,15 @@ export default function RegisterPage() {
     const fullName = formData.get('full-name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
+    const roadNumber = formData.get('roadNumber') as string;
+    const street = formData.get('street') as string;
+    const city = formData.get('city') as string;
+    const pincode = formData.get('pincode') as string;
+    const state = formData.get('state') as string;
+    const mobileNumber = formData.get('mobileNumber') as string;
 
     try {
-      await signUp(email, password, fullName);
+      await signUp(email, password, fullName, roadNumber, street, city, pincode, state, mobileNumber);
       toast({
         title: 'Registration Successful',
         description: "Please log in to continue.",
@@ -51,7 +57,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="mx-auto max-w-sm w-full">
+    <Card className="mx-auto max-w-lg w-full">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-4">
           <Logo className="h-10 w-10 text-primary" />
@@ -71,7 +77,7 @@ export default function RegisterPage() {
             </Alert>
           )}
           <div className="space-y-2">
-            <Label htmlFor="full-name">Full Name</Label>
+            <Label htmlFor="full-name">Username</Label>
             <Input id="full-name" name="full-name" placeholder="John Doe" required />
           </div>
           <div className="space-y-2">
@@ -87,6 +93,36 @@ export default function RegisterPage() {
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input id="password" name="password" type="password" required />
+          </div>
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+             <div className="space-y-2">
+                <Label htmlFor="roadNumber">Road Number</Label>
+                <Input id="roadNumber" name="roadNumber" placeholder="e.g., 123" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="street">Street</Label>
+                <Input id="street" name="street" placeholder="e.g., Green Valley" required />
+            </div>
+          </div>
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+                <Label htmlFor="city">City</Label>
+                <Input id="city" name="city" placeholder="e.g., Eco City" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="pincode">Pincode</Label>
+                <Input id="pincode" name="pincode" placeholder="e.g., 12345" required />
+            </div>
+          </div>
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+                <Label htmlFor="state">State</Label>
+                <Input id="state" name="state" placeholder="e.g., California" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="mobileNumber">Mobile Number</Label>
+                <Input id="mobileNumber" name="mobileNumber" type="tel" placeholder="e.g., 123-456-7890" required />
+            </div>
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
