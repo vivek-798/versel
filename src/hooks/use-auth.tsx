@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 // but we might need to create the user if it doesn't exist.
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (error: any) {
-                if (error.code === 'auth/user-not-found') {
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
                     // If the admin user doesn't exist in Firebase Auth, create it.
                     await createUserWithEmailAndPassword(auth, email, pass);
                 } else {
