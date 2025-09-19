@@ -1,0 +1,42 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    // Helper function to check if a user is an admin.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@gmail.com';
+    }
+
+    // Helper function to check if a user is an employee.
+    function isEmployee() {
+      return request.auth != null && exists(/databases/$(database)/documents/employees/$(request.auth.uid));
+    }
+
+    // Users can create their own profile, and only they can read/update it.
+    match /users/{userId} {
+      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
+    }
+
+    // Admins can manage employee records.
+    match /employees/{employeeId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Authenticated users can create complaints. Employees and Admins can read all.
+    // Users can only read their own complaints.
+    match /complaints/{complaintId} {
+      allow create: if request.auth != null;
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin() || isEmployee();
+      allow update: if isEmployee() || isAdmin();
+    }
+
+    // Authenticated users can schedule pickups. Employees and Admins can see all of them.
+    match /scheduledPickups/{pickupId} {
+       allow create: if request.auth != null;
+       allow read: if isAdmin() || isEmployee() || (request.auth != null && resource.data.userId == request.auth.uid);
+    }
+  }
+}
