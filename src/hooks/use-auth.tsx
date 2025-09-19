@@ -61,7 +61,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         state: '',
                         mobileNumber: ''
                     });
-                } else {
+                } else if (user.email === 'employee@gmail.com') {
+                    setUserData({
+                       uid: 'employee-uid',
+                       email: 'employee@gmail.com',
+                       fullName: 'Employee',
+                       role: 'employee',
+                       houseNumber: '',
+                       roadNumber: '',
+                       street: '',
+                       city: '',
+                       pincode: '',
+                       state: '',
+                       mobileNumber: ''
+                   });
+               } else {
                     const userDoc = await getDoc(doc(db, 'users', user.uid));
                     if (userDoc.exists()) {
                         const data = userDoc.data() as UserProfile;
@@ -85,20 +99,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const signIn = useCallback(async (email: string, pass: string): Promise<UserRole> => {
         if (email === 'admin@gmail.com' && pass === 'admin798') {
              try {
-                // We sign in to Firebase Auth to get a valid session, 
-                // but we might need to create the user if it doesn't exist.
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (error: any) {
                 if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-                    // If the admin user doesn't exist in Firebase Auth, create it.
                     await createUserWithEmailAndPassword(auth, email, pass);
                 } else {
-                    // Re-throw other errors (e.g., wrong password)
                     throw error;
                 }
             }
             return 'admin';
         }
+        
+        if (email === 'employee@gmail.com' && pass === 'employee798') {
+            try {
+               await signInWithEmailAndPassword(auth, email, pass);
+           } catch (error: any) {
+               if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                   await createUserWithEmailAndPassword(auth, email, pass);
+               } else {
+                   throw error;
+               }
+           }
+           return 'employee';
+       }
 
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
