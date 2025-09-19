@@ -40,9 +40,9 @@ export default function RegisterPage() {
       await signUp(email, password, fullName);
       toast({
         title: 'Registration Successful',
-        description: "Welcome to EcoNexus! We're redirecting you to your dashboard.",
+        description: "Please log in to continue.",
       });
-      router.push('/dashboard');
+      router.push('/login');
     } catch (err) {
       setError((err as Error).message);
     } finally {
