@@ -177,8 +177,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             mobileNumber,
             points: 0,
         });
-        // Sign out immediately after registration
-        await signOut(auth);
     }, []);
 
     const logOut = useCallback(async () => {
