@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Check, X } from 'lucide-react';
+import { Check, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 const statusVariant = {
@@ -28,7 +28,7 @@ const statusVariant = {
 } as const;
 
 export default function EmployeeComplaintsPage() {
-  const { complaints } = useComplaints();
+  const { complaints, loading } = useComplaints();
   
   // For this example, we'll just show all non-resolved complaints as "assigned"
   const assignedComplaints = complaints.filter(c => c.status !== 'Resolved');
@@ -54,52 +54,60 @@ export default function EmployeeComplaintsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-             {assignedComplaints.length === 0 && (
+             {loading ? (
+                <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                        <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
+                        <p className="mt-2 text-muted-foreground">Loading complaints...</p>
+                    </TableCell>
+                </TableRow>
+             ) : assignedComplaints.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
                   No assigned complaints.
                 </TableCell>
               </TableRow>
-            )}
-            {assignedComplaints.map((complaint) => (
-              <TableRow key={complaint.id}>
-                <TableCell>
-                  {complaint.imageUrl ? (
-                    <div className="relative w-24 h-24 rounded-md overflow-hidden">
-                      <Image
-                        src={complaint.imageUrl}
-                        alt={complaint.description}
-                        fill
-                        className="object-cover"
-                      />
+            ) : (
+              assignedComplaints.map((complaint) => (
+                <TableRow key={complaint.id}>
+                  <TableCell>
+                    {complaint.imageUrl ? (
+                      <div className="relative w-24 h-24 rounded-md overflow-hidden">
+                        <Image
+                          src={complaint.imageUrl}
+                          alt={complaint.description}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center text-xs text-muted-foreground">No Image</div>}
+                  </TableCell>
+                  <TableCell className="max-w-xs">
+                    <p className="font-medium">{complaint.category}</p>
+                    <p className="text-muted-foreground truncate">{complaint.description}</p>
+                  </TableCell>
+                  <TableCell>{complaint.location}</TableCell>
+                  <TableCell>{complaint.severity}</TableCell>
+                  <TableCell>
+                    <Badge variant={statusVariant[complaint.status]}>
+                      {complaint.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="icon" className="h-8 w-8">
+                        <Check className="h-4 w-4" />
+                        <span className="sr-only">Resolve</span>
+                      </Button>
+                      <Button variant="destructive" size="icon" className="h-8 w-8">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Cannot Resolve</span>
+                      </Button>
                     </div>
-                  ) : <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center text-xs text-muted-foreground">No Image</div>}
-                </TableCell>
-                <TableCell className="max-w-xs">
-                  <p className="font-medium">{complaint.category}</p>
-                  <p className="text-muted-foreground truncate">{complaint.description}</p>
-                </TableCell>
-                <TableCell>{complaint.location}</TableCell>
-                <TableCell>{complaint.severity}</TableCell>
-                <TableCell>
-                  <Badge variant={statusVariant[complaint.status]}>
-                    {complaint.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="icon" className="h-8 w-8">
-                      <Check className="h-4 w-4" />
-                      <span className="sr-only">Resolve</span>
-                    </Button>
-                     <Button variant="destructive" size="icon" className="h-8 w-8">
-                      <X className="h-4 w-4" />
-                      <span className="sr-only">Cannot Resolve</span>
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </CardContent>

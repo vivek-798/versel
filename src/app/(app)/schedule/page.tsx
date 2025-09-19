@@ -21,18 +21,20 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, Loader2 } from 'lucide-react';
 import React from 'react';
 import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
 
 export default function SchedulePage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [timeSlot, setTimeSlot] = React.useState('');
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const { addPickup } = useScheduledPickups();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsSubmitting(true);
     const formData = new FormData(e.currentTarget);
     const address = formData.get('address') as string;
     const occasion = formData.get('occasion') as string;
@@ -43,10 +45,11 @@ export default function SchedulePage() {
         description: "Please select a date, time slot, and provide an address.",
         variant: 'destructive'
       });
+      setIsSubmitting(false);
       return;
     }
 
-    addPickup({ date, timeSlot, address, occasion, username: 'Citizen User' });
+    await addPickup({ date, timeSlot, address, occasion, username: 'Citizen User' });
     
     toast({
       title: "Pickup Scheduled!",
@@ -57,6 +60,7 @@ export default function SchedulePage() {
     setDate(new Date());
     setTimeSlot('');
     (e.target as HTMLFormElement).reset();
+    setIsSubmitting(false);
   };
 
   return (
@@ -89,7 +93,7 @@ export default function SchedulePage() {
               <div className="space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="time-slot">Preferred Time Slot</Label>
-                  <Select name="timeSlot" onValueChange={setTimeSlot} value={timeSlot}>
+                  <Select name="timeSlot" onValueChange={setTimeSlot} value={timeSlot} required>
                     <SelectTrigger id="time-slot">
                       <SelectValue placeholder="Select a time" />
                     </SelectTrigger>
@@ -120,7 +124,10 @@ export default function SchedulePage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button type="submit">Schedule Pickup</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Schedule Pickup
+            </Button>
           </CardFooter>
         </form>
       </Card>

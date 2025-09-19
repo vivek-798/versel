@@ -1,6 +1,6 @@
 'use client';
 
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,7 @@ const statusVariant = {
 } as const;
 
 export default function ComplaintsPage() {
-  const { complaints } = useComplaints();
+  const { complaints, loading } = useComplaints();
   const userComplaints = complaints.filter(c => c.raisedBy === 'Citizen User');
 
   return (
@@ -58,27 +58,35 @@ export default function ComplaintsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {userComplaints.length === 0 && (
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center">
+                  <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
+                  <p className="mt-2 text-muted-foreground">Loading complaints...</p>
+                </TableCell>
+              </TableRow>
+            ) : userComplaints.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="h-24 text-center">
                   You haven&apos;t reported any issues yet.
                 </TableCell>
               </TableRow>
+            ) : (
+              userComplaints.map((complaint) => (
+                <TableRow key={complaint.id}>
+                  <TableCell>{complaint.date}</TableCell>
+                  <TableCell className="max-w-xs truncate">
+                    {complaint.description}
+                  </TableCell>
+                  <TableCell>{complaint.category}</TableCell>
+                  <TableCell>
+                    <Badge variant={statusVariant[complaint.status]}>
+                      {complaint.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
-            {userComplaints.map((complaint) => (
-              <TableRow key={complaint.id}>
-                <TableCell>{complaint.date}</TableCell>
-                <TableCell className="max-w-xs truncate">
-                  {complaint.description}
-                </TableCell>
-                <TableCell>{complaint.category}</TableCell>
-                <TableCell>
-                  <Badge variant={statusVariant[complaint.status]}>
-                    {complaint.status}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
           </TableBody>
         </Table>
       </CardContent>

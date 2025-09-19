@@ -1,6 +1,8 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type Complaint = {
   id: string;
-  date: string;
+  date: string; // Keep as string for simplicity, can be ISO string
   description: string;
   status: 'Pending' | 'Resolved' | 'In Progress';
   category: string;
@@ -42,4 +44,8 @@ export type ScheduledPickup = {
   address: string;
   occasion?: string;
   username: string;
+};
+
+export type FirestoreScheduledPickup = Omit<ScheduledPickup, 'id' | 'date'> & {
+  date: Timestamp;
 };

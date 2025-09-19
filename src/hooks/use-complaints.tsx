@@ -1,77 +1,61 @@
 'use client';
 
 import type { Complaint } from "@/lib/types";
-import { createContext, useContext, useState, ReactNode, useCallback } from "react";
-
-// This is mock data. In a real application, you would fetch this from a database.
-const initialComplaints: Complaint[] = [
-  {
-    id: 'CMP001',
-    date: '2023-10-26',
-    description: 'Waste not collected from my street for 3 days.',
-    status: 'Resolved',
-    category: 'Missed Collection',
-    severity: 'Medium',
-    raisedBy: 'Alice Johnson',
-    location: '123 Green Way, Eco City'
-  },
-  {
-    id: 'CMP002',
-    date: '2023-10-24',
-    description: 'Illegal dumping of construction debris in the park.',
-    status: 'Resolved',
-    category: 'Illegal Dumping',
-    severity: 'High',
-    raisedBy: 'Bob Williams',
-    location: 'Central Park'
-  },
-  {
-    id: 'CMP003',
-    date: '2023-10-22',
-    description: 'Street sweeper missed our lane.',
-    status: 'In Progress',
-    category: 'Street Cleaning',
-    severity: 'Low',
-    raisedBy: 'Charlie Brown',
-    location: 'Oak Street'
-  },
-    {
-    id: 'CMP004',
-    date: '2023-10-27',
-    description: 'Large pile of garbage bags on the corner of Main St and Park Ave.',
-    status: 'Pending',
-    category: 'Illegal Dumping',
-    severity: 'High',
-    raisedBy: 'Citizen User',
-    location: 'Main St and Park Ave',
-    imageUrl: 'https://picsum.photos/seed/garbage-pile/200/150'
-  },
-];
-
+import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
+import { db } from "@/lib/firebase";
+import { collection, addDoc, onSnapshot, query, orderBy } from "firebase/firestore";
 
 interface ComplaintsContextType {
     complaints: Complaint[];
-    addComplaint: (complaint: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => void;
+    addComplaint: (complaint: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => Promise<void>;
+    loading: boolean;
 }
 
 const ComplaintsContext = createContext<ComplaintsContextType | undefined>(undefined);
 
 export function ComplaintsProvider({ children }: { children: ReactNode }) {
-    const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
+    const [complaints, setComplaints] = useState<Complaint[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const addComplaint = useCallback((complaintData: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => {
-        const newComplaint: Complaint = {
-            ...complaintData,
-            id: `CMP-${Date.now()}`,
-            date: new Date().toISOString().split('T')[0],
-            raisedBy: 'Citizen User',
-            status: 'Pending',
-        };
-        setComplaints(prevComplaints => [newComplaint, ...prevComplaints]);
+    useEffect(() => {
+        setLoading(true);
+        const q = query(collection(db, "complaints"), orderBy("date", "desc"));
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const complaintsData: Complaint[] = [];
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                complaintsData.push({ 
+                    id: doc.id,
+                    ...data,
+                    date: data.date,
+                 } as Complaint);
+            });
+            setComplaints(complaintsData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching complaints: ", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    const addComplaint = useCallback(async (complaintData: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status'>) => {
+        try {
+            const newComplaint = {
+                ...complaintData,
+                date: new Date().toISOString().split('T')[0],
+                raisedBy: 'Citizen User',
+                status: 'Pending',
+            };
+            await addDoc(collection(db, "complaints"), newComplaint);
+        } catch (error) {
+            console.error("Error adding complaint: ", error);
+        }
     }, []);
 
     return (
-        <ComplaintsContext.Provider value={{ complaints, addComplaint }}>
+        <ComplaintsContext.Provider value={{ complaints, addComplaint, loading }}>
             {children}
         </ComplaintsContext.Provider>
     );
