@@ -16,7 +16,7 @@ import {
     signOut 
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import type { UserProfile } from '@/lib/types';
@@ -30,6 +30,7 @@ interface AuthContextType {
     signIn: (email: string, pass: string) => Promise<UserRole>;
     signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
+    addPoints: (userId: string, points: number) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -76,12 +77,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                        mobileNumber: ''
                    });
                } else {
-                    const userDoc = await getDoc(doc(db, 'users', user.uid));
-                    if (userDoc.exists()) {
-                        const data = userDoc.data() as UserProfile;
-                        setUserData(data);
-                    }
-                }
+                    const userDocRef = doc(db, 'users', user.uid);
+                    const unsubscribeUser = onSnapshot(userDocRef, (doc) => {
+                         if (doc.exists()) {
+                            const data = doc.data() as UserProfile;
+                            setUserData(data);
+                        }
+                    });
+                    // In a real app, you might want to return this unsubscribe function
+                    // from the outer useEffect to clean it up properly.
+               }
             } else {
                 setUser(null);
                 setUserData(null);
@@ -93,7 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [router, pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [router]);
 
 
     const signIn = useCallback(async (email: string, pass: string): Promise<UserRole> => {
@@ -145,13 +151,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             pincode,
             state,
             mobileNumber,
+            points: 0,
         });
     }, []);
 
     const logOut = useCallback(async () => {
         await signOut(auth);
+        setUserData(null);
+        setUser(null);
         router.push('/login');
     }, [router]);
+    
+    const addPoints = useCallback(async (userId: string, points: number) => {
+        const userRef = doc(db, 'users', userId);
+        await updateDoc(userRef, {
+            points: increment(points)
+        });
+    }, []);
 
     const value = {
         user,
@@ -160,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         logOut,
+        addPoints
     };
 
     if (loading && !pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {

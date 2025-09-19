@@ -2,14 +2,15 @@
 
 import type { Complaint } from "@/lib/types";
 import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
-import { db, auth } from "@/lib/firebase";
-import { collection, addDoc, onSnapshot, query, orderBy, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { collection, addDoc, onSnapshot, query, orderBy, where, doc, updateDoc } from "firebase/firestore";
 import { useAuth } from "./use-auth";
 
 interface ComplaintsContextType {
     complaints: Complaint[];
     myComplaints: Complaint[];
     addComplaint: (complaint: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status' | 'userId'>) => Promise<void>;
+    resolveComplaint: (complaintId: string, userId: string) => Promise<void>;
     loading: boolean;
 }
 
@@ -19,7 +20,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
     const [complaints, setComplaints] = useState<Complaint[]>([]);
     const [myComplaints, setMyComplaints] = useState<Complaint[]>([]);
     const [loading, setLoading] = useState(true);
-    const { user, userData } = useAuth();
+    const { user, userData, addPoints } = useAuth();
 
     useEffect(() => {
         if (!user) {
@@ -31,12 +32,14 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
 
         setLoading(true);
 
-        // For regular users, we filter by their user ID.
-        // For admin/employee, we fetch all complaints.
         const complaintsRef = collection(db, "complaints");
-        const q = userData?.role === 'user' 
-            ? query(complaintsRef, where("userId", "==", user.uid))
-            : query(complaintsRef, orderBy("date", "desc"));
+        let q;
+
+        if (userData?.role === 'user') {
+            q = query(complaintsRef, where("userId", "==", user.uid), orderBy("date", "desc"));
+        } else {
+             q = query(complaintsRef, orderBy("date", "desc"));
+        }
         
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const complaintsData: Complaint[] = [];
@@ -45,18 +48,15 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
                 complaintsData.push({ 
                     id: doc.id,
                     ...data,
-                    date: data.date,
                  } as Complaint);
             });
-
-            // Sort logic is now handled client-side for user-specific queries
-            complaintsData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
             if (userData?.role === 'admin' || userData?.role === 'employee') {
                 setComplaints(complaintsData);
             } else {
                 setMyComplaints(complaintsData);
             }
+
             setLoading(false);
         }, (error) => {
             console.error("Error fetching complaints: ", error);
@@ -64,21 +64,6 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [user, userData?.role]);
-
-    // This effect ensures an admin/employee who is also a user can see all complaints.
-    useEffect(() => {
-        if(user && (userData?.role === 'admin' || userData?.role === 'employee')) {
-            const q = query(collection(db, "complaints"), orderBy("date", "desc"));
-            const unsubscribe = onSnapshot(q, (querySnapshot) => {
-                const complaintsData: Complaint[] = [];
-                querySnapshot.forEach((doc) => {
-                    complaintsData.push({ id: doc.id, ...doc.data() } as Complaint);
-                });
-                setComplaints(complaintsData);
-            });
-            return () => unsubscribe();
-        }
     }, [user, userData?.role]);
 
 
@@ -90,7 +75,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
             const newComplaint = {
                 ...complaintData,
                 userId: user.uid,
-                date: new Date().toISOString().split('T')[0],
+                date: new Date().toISOString(),
                 raisedBy: userData.fullName,
                 status: 'Pending',
             };
@@ -100,8 +85,18 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
         }
     }, [user, userData]);
 
+    const resolveComplaint = useCallback(async (complaintId: string, userId: string) => {
+        const complaintRef = doc(db, 'complaints', complaintId);
+        try {
+            await updateDoc(complaintRef, { status: 'Resolved' });
+            await addPoints(userId, 20); // Award 20 points
+        } catch (error) {
+            console.error("Error resolving complaint: ", error);
+        }
+    }, [addPoints]);
+
     return (
-        <ComplaintsContext.Provider value={{ complaints, myComplaints, addComplaint, loading }}>
+        <ComplaintsContext.Provider value={{ complaints, myComplaints, addComplaint, resolveComplaint, loading }}>
             {children}
         </ComplaintsContext.Provider>
     );

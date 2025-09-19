@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/table';
 import { Check, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 const statusVariant = {
   Resolved: 'default',
@@ -28,10 +29,26 @@ const statusVariant = {
 } as const;
 
 export default function EmployeeComplaintsPage() {
-  const { complaints, loading } = useComplaints();
+  const { complaints, loading, resolveComplaint } = useComplaints();
+  const { toast } = useToast();
   
-  // For this example, we'll just show all non-resolved complaints as "assigned"
   const assignedComplaints = complaints.filter(c => c.status !== 'Resolved');
+
+  const handleResolve = async (complaintId: string, userId: string) => {
+    try {
+      await resolveComplaint(complaintId, userId);
+      toast({
+        title: 'Complaint Resolved',
+        description: 'The complaint status has been updated to "Resolved".',
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to resolve the complaint.',
+        variant: 'destructive',
+      });
+    }
+  };
 
   return (
     <Card>
@@ -95,7 +112,13 @@ export default function EmployeeComplaintsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="icon" className="h-8 w-8">
+                      <Button 
+                        variant="outline" 
+                        size="icon" 
+                        className="h-8 w-8"
+                        onClick={() => handleResolve(complaint.id, complaint.userId)}
+                        disabled={complaint.status === 'In Progress'}
+                      >
                         <Check className="h-4 w-4" />
                         <span className="sr-only">Resolve</span>
                       </Button>

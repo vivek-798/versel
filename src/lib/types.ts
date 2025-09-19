@@ -64,4 +64,5 @@ export type UserProfile = {
   pincode: string;
   state: string;
   mobileNumber: string;
+  points?: number;
 };

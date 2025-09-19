@@ -64,6 +64,13 @@ const notifications = [
 export default function DashboardPage() {
   const { pickups } = useScheduledPickups();
   const { userData } = useAuth();
+  
+  const userPoints = userData?.points ?? 0;
+
+  const updatedLeaderboard = leaderboard.map(user => 
+    user.name === 'You' ? { ...user, points: userPoints } : user
+  ).sort((a, b) => b.points - a.points);
+
 
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -108,9 +115,9 @@ export default function DashboardPage() {
           <Award className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">0</div>
+          <div className="text-2xl font-bold">{userPoints}</div>
           <p className="text-xs text-muted-foreground">
-            +0 points this month
+            Keep reporting to earn more!
           </p>
         </CardContent>
       </Card>
@@ -190,8 +197,8 @@ export default function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {leaderboard.map((user, index) => (
-                <TableRow key={user.name} className={user.name === 'You' ? 'bg-muted/80' : ''}>
+              {updatedLeaderboard.map((user, index) => (
+                <TableRow key={user.name} className={user.name === 'You' ? 'bg-primary/10' : ''}>
                   <TableCell className="font-medium">{index + 1}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
