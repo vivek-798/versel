@@ -28,7 +28,7 @@ interface AuthContextType {
     userData: UserProfile | null;
     loading: boolean;
     signIn: (email: string, pass: string) => Promise<UserRole>;
-    signUp: (email: string, pass: string, fullName: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
+    signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
 }
 
@@ -74,13 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return userDoc.data().role as UserRole;
     }, []);
 
-    const signUp = useCallback(async (email: string, pass: string, fullName: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => {
+    const signUp = useCallback(async (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => {
         const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
         await setDoc(doc(db, 'users', userCredential.user.uid), {
             uid: userCredential.user.uid,
             fullName,
             email,
             role: 'user',
+            houseNumber,
             roadNumber,
             street,
             city,

@@ -35,6 +35,7 @@ export default function RegisterPage() {
     const fullName = formData.get('full-name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
+    const houseNumber = formData.get('houseNumber') as string;
     const roadNumber = formData.get('roadNumber') as string;
     const street = formData.get('street') as string;
     const city = formData.get('city') as string;
@@ -43,7 +44,7 @@ export default function RegisterPage() {
     const mobileNumber = formData.get('mobileNumber') as string;
 
     try {
-      await signUp(email, password, fullName, roadNumber, street, city, pincode, state, mobileNumber);
+      await signUp(email, password, fullName, houseNumber, roadNumber, street, city, pincode, state, mobileNumber);
       toast({
         title: 'Registration Successful',
         description: "Please log in to continue.",
@@ -96,13 +97,17 @@ export default function RegisterPage() {
           </div>
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
              <div className="space-y-2">
+                <Label htmlFor="houseNumber">House Number</Label>
+                <Input id="houseNumber" name="houseNumber" placeholder="e.g., #42" required />
+            </div>
+             <div className="space-y-2">
                 <Label htmlFor="roadNumber">Road Number</Label>
                 <Input id="roadNumber" name="roadNumber" placeholder="e.g., 123" required />
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="street">Street</Label>
-                <Input id="street" name="street" placeholder="e.g., Green Valley" required />
-            </div>
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="street">Street</Label>
+              <Input id="street" name="street" placeholder="e.g., Green Valley" required />
           </div>
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">

@@ -57,6 +57,7 @@ export type UserProfile = {
   email: string;
   fullName: string;
   role: 'user' | 'admin' | 'employee';
+  houseNumber: string;
   roadNumber: string;
   street: string;
   city: string;
