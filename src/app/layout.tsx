@@ -1,11 +1,10 @@
-import type { Metadata } from 'next';
+'use client';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '@/hooks/use-auth';
 
-export const metadata: Metadata = {
-  title: 'EcoNexus',
-  description: 'A modern waste management system.',
-};
+// Note: No metadata export since this is a client component now.
+// You can move metadata to a new (server) layout file if needed.
 
 export default function RootLayout({
   children,
@@ -23,7 +22,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
         <Toaster />
       </body>
     </html>
