@@ -9,7 +9,8 @@ const firebaseConfig = {
   "apiKey": "AIzaSyCZCxsGmY5QkOwS-SnonwsEfT7-3H2IkgY",
   "authDomain": "studio-7490628185-e3236.firebaseapp.com",
   "storageBucket": "studio-7490628185-e3236.appspot.com",
-  "messagingSenderId": "998796283591"
+  "messagingSenderId": "998796283591",
+  "measurementId": "G-5G01SM8D3K"
 };
 
 
