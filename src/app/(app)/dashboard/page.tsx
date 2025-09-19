@@ -9,6 +9,7 @@ import {
   CalendarClock,
   CalendarPlus,
   MessageSquarePlus,
+  Send,
   Trophy,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -70,6 +71,13 @@ export default function DashboardPage() {
   const updatedLeaderboard = leaderboard.map(user => 
     user.name === 'You' ? { ...user, points: userPoints } : user
   ).sort((a, b) => b.points - a.points);
+  
+  const handleSendNotification = () => {
+    const phoneNumber = '7981392040';
+    const message = `Reminder: The garbage collection vehicle will be arriving on your street shortly. Please have your waste ready for pickup.`;
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  };
 
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -120,8 +128,23 @@ export default function DashboardPage() {
           </p>
         </CardContent>
       </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Daily Alert (Prototype)</CardTitle>
+          <CardDescription className="text-xs">
+            Simulate sending a daily cleaning reminder via WhatsApp.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={handleSendNotification} className="w-full">
+            <Send className="mr-2 h-4 w-4" />
+            Send Daily Reminder
+          </Button>
+        </CardContent>
+      </Card>
 
-      <Card className="lg:col-span-2 xl:col-span-2">
+      <Card className="lg:col-span-2 xl:col-span-1">
         <CardHeader>
           <CardTitle>Recent Notifications</CardTitle>
           <CardDescription>
