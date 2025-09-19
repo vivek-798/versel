@@ -31,12 +31,12 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
 
         setLoading(true);
 
-        let q;
-        if (userData?.role === 'admin' || userData?.role === 'employee') {
-            q = query(collection(db, "complaints"), orderBy("date", "desc"));
-        } else {
-            q = query(collection(db, "complaints"), where("userId", "==", user.uid), orderBy("date", "desc"));
-        }
+        // For regular users, we filter by their user ID.
+        // For admin/employee, we fetch all complaints.
+        const complaintsRef = collection(db, "complaints");
+        const q = userData?.role === 'user' 
+            ? query(complaintsRef, where("userId", "==", user.uid))
+            : query(complaintsRef, orderBy("date", "desc"));
         
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const complaintsData: Complaint[] = [];
@@ -48,6 +48,10 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
                     date: data.date,
                  } as Complaint);
             });
+
+            // Sort logic is now handled client-side for user-specific queries
+            complaintsData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
             if (userData?.role === 'admin' || userData?.role === 'employee') {
                 setComplaints(complaintsData);
             } else {
@@ -62,7 +66,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
         return () => unsubscribe();
     }, [user, userData?.role]);
 
-    // Separate useEffect for myComplaints if the user is an admin/employee to see all complaints
+    // This effect ensures an admin/employee who is also a user can see all complaints.
     useEffect(() => {
         if(user && (userData?.role === 'admin' || userData?.role === 'employee')) {
             const q = query(collection(db, "complaints"), orderBy("date", "desc"));
