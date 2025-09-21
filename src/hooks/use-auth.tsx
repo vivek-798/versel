@@ -19,13 +19,13 @@ import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import type { UserProfile, EmployeeProfile } from '@/lib/types';
+import type { UserProfile, EmployeeProfile, AdminProfile } from '@/lib/types';
 
 export type UserRole = 'user' | 'admin' | 'employee';
 
 interface AuthContextType {
     user: User | null;
-    userData: UserProfile | EmployeeProfile | null;
+    userData: UserProfile | EmployeeProfile | AdminProfile | null;
     loading: boolean;
     signIn: (email: string, pass: string, role: UserRole) => Promise<UserRole>;
     signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
-    const [userData, setUserData] = useState<UserProfile | EmployeeProfile | null>(null);
+    const [userData, setUserData] = useState<UserProfile | EmployeeProfile | AdminProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
@@ -48,53 +48,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (user) {
                 setUser(user);
                 
-                let profile: UserProfile | EmployeeProfile | null = null;
-
-                if (user.email === 'admin@gmail.com') {
-                    profile = {
-                        uid: 'admin-uid',
-                        email: 'admin@gmail.com',
-                        fullName: 'Admin',
-                        role: 'admin',
-                    };
-                } else {
-                    const userDocRef = doc(db, 'users', user.uid);
-                    const employeeDocRef = doc(db, 'employees', user.uid);
-                    
-                    const userDoc = await getDoc(userDocRef);
-                    const employeeDoc = await getDoc(employeeDocRef);
-                    
-                    if (employeeDoc.exists()) {
-                        profile = employeeDoc.data() as EmployeeProfile;
-                    } else if (userDoc.exists()) {
-                        profile = userDoc.data() as UserProfile;
+                let profile: UserProfile | EmployeeProfile | AdminProfile | null = null;
+                const collections: UserRole[] = ['user', 'employee', 'admin'];
+                let userRole: UserRole | null = null;
+                
+                for (const role of collections) {
+                    const docRef = doc(db, `${role}s`, user.uid);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        profile = docSnap.data() as UserProfile | EmployeeProfile | AdminProfile;
+                        userRole = role;
+                        break;
                     }
                 }
                 
-                // Only set user data if the role is consistent or it's a new login
-                if (profile && (!userData || userData.uid !== profile.uid)) {
+                if (profile) {
                     setUserData(profile);
-                } else if (!profile) {
-                    // This case can happen if the user doc is not found, log them out.
+                    const docRef = doc(db, `${userRole!}s`, user.uid);
+                    const unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
+                        if (docSnap.exists() && auth.currentUser?.uid === docSnap.id) {
+                            setUserData(docSnap.data() as UserProfile | EmployeeProfile | AdminProfile);
+                        }
+                    });
+                    // This is a simplified listener management. In a complex app, manage these subscriptions more carefully.
+                } else {
                     await signOut(auth);
                     setUser(null);
                     setUserData(null);
-                }
-                
-                if (profile && profile.role !== 'admin') {
-                    const collection = profile.role === 'employee' ? 'employees' : 'users';
-                    const docRef = doc(db, collection, user.uid);
-                    const unsubscribeUser = onSnapshot(docRef, (docSnap) => {
-                         if (docSnap.exists()) {
-                            const data = docSnap.data() as UserProfile | EmployeeProfile;
-                            // Update state only if user is the same
-                            if(auth.currentUser && auth.currentUser.uid === data.uid) {
-                                setUserData(data);
-                            }
-                        }
-                    });
-                     // Note: We are not returning unsubscribeUser because onAuthStateChanged only expects one unsubscribe function.
-                     // This is a simplification for this app's lifecycle.
                 }
 
             } else {
@@ -113,42 +93,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     const signIn = useCallback(async (email: string, pass: string, expectedRole: UserRole): Promise<UserRole> => {
-        if (expectedRole === 'admin') {
-            if (email !== 'admin@gmail.com' || pass !== 'admin798') {
-                throw new Error('Invalid admin credentials.');
-            }
-            try {
-                await signInWithEmailAndPassword(auth, email, pass);
-            } catch (error: any) {
-                if (error.code === 'auth/user-not-found') {
-                    await createUserWithEmailAndPassword(auth, email, pass);
-                } else if (error.code === 'auth/invalid-credential') {
-                     throw new Error('Invalid admin credentials.');
-                } else {
-                    throw error;
+        const userCredential = await signInWithEmailAndPassword(auth, email, pass).catch(async (error) => {
+            if (error.code === 'auth/user-not-found' && (expectedRole === 'admin' || expectedRole === 'employee')) {
+                // Pre-approved accounts (admin/employee) can be created on first login
+                if ( (expectedRole === 'admin' && email === 'admin@gmail.com' && pass === 'admin798') || 
+                     (expectedRole === 'employee' && email === 'employee@gmail.com' && pass === 'employee798') ) {
+                     return await createUserWithEmailAndPassword(auth, email, pass);
                 }
             }
-            return 'admin';
+            throw error;
+        });
+
+        if (!userCredential) {
+            throw new Error('Invalid credentials.');
         }
 
-        const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         const uid = userCredential.user.uid;
-        
         let actualRole: UserRole | null = null;
         let docPath: string | null = null;
         
-        const employeeDocRef = doc(db, 'employees', uid);
-        const employeeDoc = await getDoc(employeeDocRef);
-        if (employeeDoc.exists()) {
-            actualRole = 'employee';
-            docPath = `employees/${uid}`;
-        } else {
-            const userDocRef = doc(db, 'users', uid);
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists()) {
-                actualRole = 'user';
-                docPath = `users/${uid}`;
+        // Check all possible roles
+        const rolesToCheck: UserRole[] = ['admin', 'employee', 'user'];
+        for (const role of rolesToCheck) {
+             const ref = doc(db, `${role}s`, uid);
+             const snap = await getDoc(ref);
+             if(snap.exists()) {
+                 actualRole = role;
+                 docPath = `${role}s/${uid}`;
+                 break;
+             }
+        }
+        
+        // If user document doesn't exist for admin/employee, create it
+        if (!actualRole && (expectedRole === 'admin' || expectedRole === 'employee')) {
+            const collectionName = `${expectedRole}s`;
+            const docRef = doc(db, collectionName, uid);
+             if (expectedRole === 'admin') {
+                await setDoc(docRef, { uid, email, fullName: 'Admin', role: 'admin' });
+                actualRole = 'admin';
+                docPath = `${collectionName}/${uid}`;
             }
+            // A similar block could exist for creating an employee doc if needed, but signup is handled elsewhere
         }
 
         if (actualRole !== expectedRole) {
@@ -157,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         
         const finalDoc = await getDoc(doc(db, docPath!));
-        setUserData(finalDoc.data() as UserProfile | EmployeeProfile);
+        setUserData(finalDoc.data() as UserProfile | EmployeeProfile | AdminProfile);
 
         return actualRole!;
     }, []);
@@ -178,14 +163,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             mobileNumber,
             points: 0,
         });
-        await signOut(auth);
+        // Don't sign out, let them go to the login page
     }, []);
 
     const logOut = useCallback(async () => {
         await signOut(auth);
         setUserData(null);
         setUser(null);
-        // Use replace to prevent user from navigating back to the authenticated route
         router.replace('/login/user');
     }, [router]);
     

@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 const {
-  setCustomUserClaims,
   https,
   firestore,
 } = require('firebase-functions');
@@ -29,7 +28,7 @@ initializeApp();
 
 /**
  * Sets a custom user claim, "role", on a user's account.
- * This is triggered whenever a user document is written to in the "users" or "employees" collection.
+ * This is triggered whenever a user document is written to in the "users", "employees", or "admins" collection.
  * @param {'user' | 'employee' | 'admin'} role The role to assign to the user.
  */
 const addRole = (role) =>
@@ -40,9 +39,10 @@ const addRole = (role) =>
         role,
       });
     } catch (error) {
-      console.error('Failed to set custom claims', error);
+      console.error(`Failed to set custom claims for role ${role}`, error);
     }
   });
 
 exports.addUserRole = addRole('user');
 exports.addEmployeeRole = addRole('employee');
+exports.addAdminRole = addRole('admin');
