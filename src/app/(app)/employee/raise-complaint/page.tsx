@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -20,61 +20,67 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { useUserPenalties } from '@/hooks/use-user-penalties';
 import { useToast } from '@/hooks/use-toast';
-import { useUsers } from '@/hooks/use-users'; // Assuming this hook can fetch all users
+import { useUsers } from '@/hooks/use-users';
 import type { UserProfile } from '@/lib/types';
 
 const penaltySchema = z.object({
-  user: z.string().min(1, "Please select a user."),
+  houseNumber: z.string().min(1, 'House number is required.'),
+  street: z.string().min(1, 'Street is required.'),
+  city: z.string().min(1, 'City is required.'),
   skippedDry: z.boolean().optional(),
   skippedWet: z.boolean().optional(),
   details: z.string().min(10, 'Please provide at least 10 characters for details.'),
 }).refine(data => data.skippedDry || data.skippedWet, {
   message: "At least one reason for the penalty must be selected.",
-  path: ["skippedDry"], // you can point to any of the checkboxes
+  path: ["skippedDry"],
 });
 
 export default function RaiseComplaintPage() {
   const { addPenalty, loading } = useUserPenalties();
-  const { users, loading: usersLoading } = useUsers(); // You might need a way to get users
+  const { users, loading: usersLoading } = useUsers();
   const { toast } = useToast();
-  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   
-  const { control, handleSubmit, register, setValue, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, formState: { errors }, control } = useForm<z.infer<typeof penaltySchema>>({
     resolver: zodResolver(penaltySchema),
     defaultValues: {
-      user: '',
+      houseNumber: '',
+      street: '',
+      city: '',
       skippedDry: false,
       skippedWet: false,
       details: '',
     },
   });
 
-  const selectedUserId = watch('user');
-  
-  React.useEffect(() => {
-    if (selectedUserId) {
-        const user = users.find(u => u.uid === selectedUserId) || null;
-        setSelectedUser(user);
-    } else {
-        setSelectedUser(null);
-    }
-  }, [selectedUserId, users]);
-
   const onSubmit = async (data: z.infer<typeof penaltySchema>) => {
-    if (!selectedUser) {
-        toast({ title: "Error", description: "Selected user not found.", variant: 'destructive'});
+    // Find user based on address
+    const matchedUsers = users.filter(user => 
+      user.houseNumber.toLowerCase() === data.houseNumber.toLowerCase() &&
+      user.street.toLowerCase() === data.street.toLowerCase() &&
+      user.city.toLowerCase() === data.city.toLowerCase()
+    );
+
+    if (matchedUsers.length === 0) {
+        toast({ title: "User Not Found", description: "No user found with the provided address. Please check the details.", variant: 'destructive'});
         return;
     }
 
+    if (matchedUsers.length > 1) {
+        toast({ title: "Multiple Users Found", description: "More than one user found with this address. Please report to admin.", variant: 'destructive'});
+        return;
+    }
+
+    const targetUser = matchedUsers[0];
+
     try {
       await addPenalty({
-        userId: selectedUser.uid,
-        userName: selectedUser.fullName,
-        userEmail: selectedUser.email,
+        userId: targetUser.uid,
+        userName: targetUser.fullName,
+        userEmail: targetUser.email,
         userAddress: {
-          houseNumber: selectedUser.houseNumber,
-          street: selectedUser.street,
-          city: selectedUser.city,
+          houseNumber: targetUser.houseNumber,
+          street: targetUser.street,
+          city: targetUser.city,
         },
         reason: {
           skippedDry: !!data.skippedDry,
@@ -84,7 +90,7 @@ export default function RaiseComplaintPage() {
       });
       toast({
         title: "Complaint Raised",
-        description: `A penalty report has been filed against ${selectedUser.fullName}.`,
+        description: `A penalty report has been filed against ${targetUser.fullName}.`,
       });
       // Reset form if needed
     } catch (error: any) {
@@ -106,48 +112,29 @@ export default function RaiseComplaintPage() {
                 <div>
                     <CardTitle>Report User for Non-Compliance</CardTitle>
                     <CardDescription>
-                        File a report against a user for not following waste segregation rules.
+                        File a report against a user by providing their address.
                     </CardDescription>
                 </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-2">
-                <Label htmlFor="user-select">Select User</Label>
-                <select
-                  id="user-select"
-                  {...register('user')}
-                  className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={usersLoading}
-                >
-                    <option value="">{usersLoading ? 'Loading users...' : 'Select a user'}</option>
-                    {users.map(user => (
-                        <option key={user.uid} value={user.uid}>{user.fullName} - {user.email}</option>
-                    ))}
-                </select>
-                {errors.user && <p className="text-sm font-medium text-destructive">{errors.user.message}</p>}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                  <Label htmlFor="houseNumber">House Number</Label>
+                  <Input id="houseNumber" {...register('houseNumber')} />
+                  {errors.houseNumber && <p className="text-sm font-medium text-destructive">{errors.houseNumber.message}</p>}
+              </div>
+               <div className="space-y-2">
+                  <Label htmlFor="street">Street</Label>
+                  <Input id="street" {...register('street')} />
+                  {errors.street && <p className="text-sm font-medium text-destructive">{errors.street.message}</p>}
+              </div>
+               <div className="space-y-2">
+                  <Label htmlFor="city">City</Label>
+                  <Input id="city" {...register('city')} />
+                  {errors.city && <p className="text-sm font-medium text-destructive">{errors.city.message}</p>}
+              </div>
             </div>
-
-            {selectedUser && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-md border p-4 bg-muted/50">
-                     <div>
-                        <Label className="text-xs">Email</Label>
-                        <p className="font-medium text-sm">{selectedUser.email}</p>
-                    </div>
-                     <div>
-                        <Label className="text-xs">House No.</Label>
-                        <p className="font-medium text-sm">{selectedUser.houseNumber}</p>
-                    </div>
-                     <div>
-                        <Label className="text-xs">Street</Label>
-                        <p className="font-medium text-sm">{selectedUser.street}</p>
-                    </div>
-                     <div>
-                        <Label className="text-xs">City</Label>
-                        <p className="font-medium text-sm">{selectedUser.city}</p>
-                    </div>
-                </div>
-            )}
             
             <div className="space-y-3">
                 <Label>Reason for Complaint</Label>
@@ -208,9 +195,9 @@ export default function RaiseComplaintPage() {
 
           </CardContent>
           <CardFooter>
-            <Button type="submit" disabled={loading || !selectedUser}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Report
+            <Button type="submit" disabled={loading || usersLoading}>
+              {(loading || usersLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {usersLoading ? 'Loading User Data...' : 'Submit Report'}
             </Button>
           </CardFooter>
         </Card>

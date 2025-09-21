@@ -19,16 +19,23 @@ export function UsersProvider({ children }: { children: ReactNode }) {
     const { user, userData } = useAuth();
 
     useEffect(() => {
-        if (!user || userData?.role !== 'admin') {
+        if (!user || !userData) {
             setUsers([]);
             setLoading(false);
             return;
         };
 
+        // Allow both admin and employee to fetch all users
+        if (userData.role !== 'admin' && userData.role !== 'employee') {
+            setUsers([]);
+            setLoading(false);
+            return;
+        }
+
         setLoading(true);
 
         const usersRef = collection(db, "users");
-        const q = query(usersRef, orderBy("points", "desc"));
+        const q = query(usersRef, orderBy("fullName", "asc"));
         
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const usersData: UserProfile[] = [];
@@ -46,7 +53,7 @@ export function UsersProvider({ children }: { children: ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [user, userData?.role]);
+    }, [user, userData]);
 
     return (
         <UsersContext.Provider value={{ users, loading }}>
