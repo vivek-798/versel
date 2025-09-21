@@ -47,31 +47,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(true);
             if (user) {
                 setUser(user);
+
+                const idTokenResult = await user.getIdTokenResult();
+                const userRole = idTokenResult.claims.role as UserRole;
                 
-                let profile: UserProfile | EmployeeProfile | AdminProfile | null = null;
-                const collections: UserRole[] = ['user', 'employee', 'admin'];
-                let userRole: UserRole | null = null;
-                
-                for (const role of collections) {
-                    const docRef = doc(db, `${role}s`, user.uid);
-                    const docSnap = await getDoc(docRef);
-                    if (docSnap.exists()) {
-                        profile = docSnap.data() as UserProfile | EmployeeProfile | AdminProfile;
-                        userRole = role;
-                        break;
-                    }
-                }
-                
-                if (profile) {
-                    setUserData(profile);
-                    const docRef = doc(db, `${userRole!}s`, user.uid);
+                if (userRole) {
+                    const docRef = doc(db, `${userRole}s`, user.uid);
                     const unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
                         if (docSnap.exists() && auth.currentUser?.uid === docSnap.id) {
                             setUserData(docSnap.data() as UserProfile | EmployeeProfile | AdminProfile);
+                        } else {
+                            // This might happen if the document is deleted after login.
+                            // Handle appropriately, maybe sign out.
+                            setUserData(null);
                         }
                     });
-                    // This is a simplified listener management. In a complex app, manage these subscriptions more carefully.
+                    // In a real app, you'd want to manage this unsubscribe function.
                 } else {
+                     // If no role, the user document probably hasn't been created yet or there's an issue.
                     await signOut(auth);
                     setUser(null);
                     setUserData(null);
@@ -95,7 +88,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const signIn = useCallback(async (email: string, pass: string, expectedRole: UserRole): Promise<UserRole> => {
         const userCredential = await signInWithEmailAndPassword(auth, email, pass).catch(async (error) => {
             if (error.code === 'auth/user-not-found' && (expectedRole === 'admin' || expectedRole === 'employee')) {
-                // Pre-approved accounts (admin/employee) can be created on first login
                 if ( (expectedRole === 'admin' && email === 'admin@gmail.com' && pass === 'admin798') || 
                      (expectedRole === 'employee' && email === 'employee@gmail.com' && pass === 'employee798') ) {
                      return await createUserWithEmailAndPassword(auth, email, pass);
@@ -109,31 +101,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const uid = userCredential.user.uid;
-        let actualRole: UserRole | null = null;
-        let docPath: string | null = null;
-        
-        // Check all possible roles
-        const rolesToCheck: UserRole[] = ['admin', 'employee', 'user'];
-        for (const role of rolesToCheck) {
-             const ref = doc(db, `${role}s`, uid);
-             const snap = await getDoc(ref);
-             if(snap.exists()) {
-                 actualRole = role;
-                 docPath = `${role}s/${uid}`;
-                 break;
-             }
-        }
-        
-        // If user document doesn't exist for admin/employee, create it
+        // Force refresh of token to get custom claims.
+        await userCredential.user.getIdToken(true);
+        const idTokenResult = await userCredential.user.getIdTokenResult();
+        let actualRole = idTokenResult.claims.role as UserRole | undefined;
+
+        // If user document might not exist (first login for admin/employee)
         if (!actualRole && (expectedRole === 'admin' || expectedRole === 'employee')) {
             const collectionName = `${expectedRole}s`;
             const docRef = doc(db, collectionName, uid);
-             if (expectedRole === 'admin') {
-                await setDoc(docRef, { uid, email, fullName: 'Admin', role: 'admin' });
-                actualRole = 'admin';
-                docPath = `${collectionName}/${uid}`;
+            const docSnap = await getDoc(docRef);
+
+            if (!docSnap.exists()) {
+                 if (expectedRole === 'admin') {
+                    await setDoc(docRef, { uid, email, fullName: 'Admin', role: 'admin' });
+                 }
+                 // Employee creation logic is handled in the admin panel, so it should exist.
+                 // This block is mainly for the initial admin setup.
             }
-            // A similar block could exist for creating an employee doc if needed, but signup is handled elsewhere
+            // After creating the doc, the cloud function will trigger, so we wait and re-fetch token
+            await new Promise(resolve => setTimeout(resolve, 2000)); // wait for cloud function to set claim
+            await userCredential.user.getIdToken(true);
+            const finalTokenResult = await userCredential.user.getIdTokenResult();
+            actualRole = finalTokenResult.claims.role as UserRole | undefined;
         }
 
         if (actualRole !== expectedRole) {
@@ -141,13 +131,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error(`Login failed. This account does not have ${expectedRole} permissions.`);
         }
         
-        const finalDoc = await getDoc(doc(db, docPath!));
+        const finalDoc = await getDoc(doc(db, `${actualRole}s`, uid));
         setUserData(finalDoc.data() as UserProfile | EmployeeProfile | AdminProfile);
 
         return actualRole!;
     }, []);
 
-    const signUp = useCallback(async (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => {
+    const signUp = useCallback(async (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode:string, state: string, mobileNumber: string) => {
         const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
         await setDoc(doc(db, 'users', userCredential.user.uid), {
             uid: userCredential.user.uid,
@@ -163,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             mobileNumber,
             points: 0,
         });
-        // Don't sign out, let them go to the login page
+        // User will be redirected to login page to sign in.
     }, []);
 
     const logOut = useCallback(async () => {
