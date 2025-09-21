@@ -119,7 +119,7 @@ export default function AdminPenaltiesPage() {
                       {penalty.status}
                     </Badge>
                      {penalty.status === 'Penalty Applied' && (
-                        <p className="text-xs font-bold text-destructive">${penalty.penaltyAmount}</p>
+                        <p className="text-xs font-bold text-destructive">₹{penalty.penaltyAmount}</p>
                      )}
                   </TableCell>
                   <TableCell>
@@ -133,7 +133,7 @@ export default function AdminPenaltiesPage() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                <AlertDialogTitle>Apply $50 Penalty to {penalty.userName}?</AlertDialogTitle>
+                                <AlertDialogTitle>Apply ₹50 Penalty to {penalty.userName}?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This will add a financial penalty to the user's account. This action cannot be undone.
                                 </AlertDialogDescription>
