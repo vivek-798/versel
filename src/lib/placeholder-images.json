@@ -63,7 +63,7 @@
     {
       "id": "map-placeholder",
       "description": "A static Google Maps image of a city.",
-      "imageUrl": "https://maps.googleapis.com/maps/api/staticmap?center=Brooklyn+Bridge,New+York,NY&zoom=13&size=800x600&maptype=roadmap&key=AIzaSyCZCxsGmY5QkOwS-SnonwsEfT7-3H2IkgY",
+      "imageUrl": "https://maps.googleapis.com/maps/api/staticmap?center=Brooklyn+Bridge,New+York,NY&zoom=13&size=800x600&maptype=roadmap&key=AIzaSyDk1rblakyjTXydr3ybVVS21DH3-yekIHI",
       "imageHint": "city map"
     },
     {

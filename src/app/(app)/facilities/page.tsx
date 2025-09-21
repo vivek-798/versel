@@ -104,7 +104,7 @@ export default function FacilitiesPage() {
           <div className="relative w-full h-full">
             {mapImage && (
                <Image
-                src={`https://maps.googleapis.com/maps/api/staticmap?center=New+York,NY&zoom=11&size=800x600&maptype=roadmap&key=`}
+                src={`https://maps.googleapis.com/maps/api/staticmap?center=New+York,NY&zoom=11&size=800x600&maptype=roadmap&key=AIzaSyDk1rblakyjTXydr3ybVVS21DH3-yekIHI`}
                 alt={mapImage.description}
                 fill
                 className="object-cover"
