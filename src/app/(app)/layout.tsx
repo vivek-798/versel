@@ -102,6 +102,10 @@ function AppSidebar() {
     if (exactMatches.includes(href)) {
       return pathname === href;
     }
+     // Special case for complaint details
+    if (href === '/employee/complaints' && pathname.startsWith('/employee/complaint/')) {
+      return true;
+    }
     return pathname.startsWith(href);
   };
   

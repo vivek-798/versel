@@ -18,8 +18,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Check, X, Loader2 } from 'lucide-react';
+import { Check, X, Loader2, MapPin } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 
 const statusVariant = {
@@ -103,7 +104,14 @@ export default function EmployeeComplaintsPage() {
                     <p className="font-medium">{complaint.category}</p>
                     <p className="text-muted-foreground truncate">{complaint.description}</p>
                   </TableCell>
-                  <TableCell>{complaint.location}</TableCell>
+                  <TableCell>
+                     <Button variant="link" asChild className="p-0 h-auto font-normal">
+                      <Link href={`/employee/complaint/${complaint.id}`}>
+                        <MapPin className="mr-2 h-4 w-4" />
+                        {complaint.location}
+                      </Link>
+                    </Button>
+                  </TableCell>
                   <TableCell>{complaint.severity}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[complaint.status]}>
