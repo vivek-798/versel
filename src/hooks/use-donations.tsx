@@ -3,13 +3,13 @@
 import type { DonationItem } from "@/lib/types";
 import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
 import { db, storage } from "@/lib/firebase";
-import { collection, addDoc, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, onSnapshot, query, orderBy, Timestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useAuth } from "./use-auth";
 
 interface DonationsContextType {
     donationItems: DonationItem[];
-    addDonation: (item: { title: string, description: string, imageFile: File }) => Promise<void>;
+    addDonation: (item: Omit<DonationItem, 'id' | 'donatedBy' | 'userId' | 'imageUrl' | 'createdAt'> & { imageFile: File }) => Promise<void>;
     loading: boolean;
 }
 
@@ -45,7 +45,9 @@ export function DonationsProvider({ children }: { children: ReactNode }) {
         return () => unsubscribe();
     }, [user]);
 
-    const addDonation = useCallback(async ({ title, description, imageFile }: { title: string, description: string, imageFile: File }) => {
+    const addDonation = useCallback(async (
+        { title, description, imageFile, roadNumber, street, city, pincode }: Omit<DonationItem, 'id' | 'donatedBy' | 'userId' | 'imageUrl' | 'createdAt'> & { imageFile: File }
+    ) => {
         if (!user || !userData) {
             throw new Error("You must be logged in to donate an item.");
         }
@@ -62,7 +64,11 @@ export function DonationsProvider({ children }: { children: ReactNode }) {
             imageUrl,
             userId: user.uid,
             donatedBy: userData.fullName,
-            createdAt: new Date(),
+            roadNumber,
+            street,
+            city,
+            pincode,
+            createdAt: Timestamp.now(),
         });
 
     }, [user, userData]);

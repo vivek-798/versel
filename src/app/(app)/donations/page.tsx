@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
-import { PlusCircle, Loader2 } from 'lucide-react';
+import { PlusCircle, Loader2, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -35,6 +35,7 @@ export default function DonationsPage() {
   const [open, setOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   function handleClaim() {
     toast({
@@ -51,11 +52,15 @@ export default function DonationsPage() {
     const formData = new FormData(e.currentTarget);
     const title = formData.get('item-title') as string;
     const description = formData.get('item-description') as string;
+    const roadNumber = formData.get('roadNumber') as string;
+    const street = formData.get('street') as string;
+    const city = formData.get('city') as string;
+    const pincode = formData.get('pincode') as string;
 
-    if (!title || !description || !imageFile) {
+    if (!title || !description || !imageFile || !roadNumber || !street || !city || !pincode) {
       toast({
         title: "Missing Information",
-        description: "Please provide a title, description, and image for the item.",
+        description: "Please fill out all fields, including the image.",
         variant: 'destructive',
       });
       setLoading(false);
@@ -63,7 +68,7 @@ export default function DonationsPage() {
     }
 
     try {
-      await addDonation({ title, description, imageFile });
+      await addDonation({ title, description, imageFile, roadNumber, street, city, pincode });
       toast({
         title: "Item Listed!",
         description: "Your item is now available on the donation platform."
@@ -98,9 +103,21 @@ export default function DonationsPage() {
     }
   };
 
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return donationItems;
+    const lowercasedTerm = searchTerm.toLowerCase();
+    return donationItems.filter(item => 
+      item.title.toLowerCase().includes(lowercasedTerm) ||
+      item.description.toLowerCase().includes(lowercasedTerm) ||
+      item.city.toLowerCase().includes(lowercasedTerm) ||
+      item.street.toLowerCase().includes(lowercasedTerm) ||
+      item.pincode.toLowerCase().includes(lowercasedTerm)
+    );
+  }, [donationItems, searchTerm]);
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold font-headline">Donation Platform</h1>
           <p className="text-muted-foreground">
@@ -115,7 +132,7 @@ export default function DonationsPage() {
               Donate an Item
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-lg">
             <form onSubmit={handleDonate}>
               <DialogHeader>
                 <DialogTitle>List an Item for Donation</DialogTitle>
@@ -123,29 +140,46 @@ export default function DonationsPage() {
                   Fill in the details below to find a new home for your item.
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
+              <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
                 <div className="space-y-2">
-                  <Label htmlFor="item-title">
-                    Title
-                  </Label>
+                  <Label htmlFor="item-title">Title</Label>
                   <Input id="item-title" name="item-title" placeholder="e.g., Vintage Armchair" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="item-description">
-                    Description
-                  </Label>
+                  <Label htmlFor="item-description">Description</Label>
                   <Textarea id="item-description" name="item-description" placeholder="Describe the item's condition" required />
                 </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="item-image">
-                    Image
-                  </Label>
+                <div className="space-y-2">
+                  <Label htmlFor="item-image">Image</Label>
                   <Input id="item-image" name="item-image" type="file" required onChange={handleImageChange} accept="image/*" />
                   {imagePreview && (
                     <div className="mt-2">
                       <Image src={imagePreview} alt="Image preview" width={100} height={100} className="rounded-md object-cover" />
                     </div>
                   )}
+                </div>
+                <div className="space-y-2">
+                  <Label>Pickup Location</Label>
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="roadNumber" className="text-xs">Road Number</Label>
+                        <Input id="roadNumber" name="roadNumber" placeholder="e.g., 123" required />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="street" className="text-xs">Street</Label>
+                        <Input id="street" name="street" placeholder="e.g., Green Valley" required />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="city" className="text-xs">City</Label>
+                        <Input id="city" name="city" placeholder="e.g., Eco City" required />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="pincode" className="text-xs">Pincode</Label>
+                        <Input id="pincode" name="pincode" placeholder="e.g., 12345" required />
+                    </div>
+                  </div>
                 </div>
               </div>
               <DialogFooter>
@@ -162,18 +196,28 @@ export default function DonationsPage() {
         </Dialog>
       </div>
 
+       <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input 
+          placeholder="Search items by title, description, or location..."
+          className="pl-10 w-full"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
       {donationsLoading ? (
          <div className="flex justify-center items-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
-      ) : donationItems.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
-          <h2 className="text-xl font-semibold">No items available</h2>
-          <p>Be the first one to donate an item!</p>
+          <h2 className="text-xl font-semibold">No items found</h2>
+          <p>{searchTerm ? "Try adjusting your search term." : "Be the first one to donate an item!"}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {donationItems.map((item) => (
+          {filteredItems.map((item) => (
             <Card key={item.id} className="flex flex-col overflow-hidden">
               <div className="relative aspect-video">
                 <Image
@@ -190,6 +234,9 @@ export default function DonationsPage() {
               <CardContent>
                 <p className="text-xs text-muted-foreground">
                   Donated by: <span className="font-medium">{item.donatedBy}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Location: <span className="font-medium">{`${item.street}, ${item.city}, ${item.pincode}`}</span>
                 </p>
               </CardContent>
               <CardFooter className="mt-auto">

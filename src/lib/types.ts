@@ -20,6 +20,11 @@ export type DonationItem = {
   imageUrl: string;
   donatedBy: string;
   userId: string;
+  roadNumber: string;
+  street: string;
+  city: string;
+  pincode: string;
+  createdAt: Timestamp;
 };
 
 export type EducationalVideo = {
