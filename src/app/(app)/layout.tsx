@@ -48,7 +48,7 @@ import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
 import { ComplaintsProvider } from '@/hooks/use-complaints';
-import { useAuth } from '@/hooks/use-auth';
+import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { UsersProvider } from '@/hooks/use-users';
 import { EmployeesProvider } from '@/hooks/use-employees';
 import { useRouter } from 'next/navigation';
