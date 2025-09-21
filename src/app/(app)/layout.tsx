@@ -19,6 +19,7 @@ import {
   Route,
   Share2,
   Trophy,
+  Loader2,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -229,28 +230,52 @@ function AppHeader() {
   );
 }
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+function Providers({ children }: { children: React.ReactNode }) {
+  const { loading, user } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex-1 p-4 sm:p-6 lg:p-8 bg-background flex items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    // The main AuthProvider logic will handle redirection, 
+    // but we can show a loader here as well to prevent flicker.
+    return (
+       <div className="flex-1 p-4 sm:p-6 lg:p-8 bg-background flex items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <SidebarProvider>
-      <ComplaintsProvider>
+     <ComplaintsProvider>
         <ScheduledPickupsProvider>
           <UsersProvider>
             <EmployeesProvider>
-              <div className="flex min-h-screen">
-                <AppSidebar />
-                <SidebarInset className="flex flex-col flex-1">
-                  <AppHeader />
-                  <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-                    {children}
-                  </main>
-                </SidebarInset>
-              </div>
+              <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+                {children}
+              </main>
             </EmployeesProvider>
           </UsersProvider>
         </ScheduledPickupsProvider>
       </ComplaintsProvider>
+  )
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen">
+        <AppSidebar />
+        <SidebarInset className="flex flex-col flex-1">
+          <AppHeader />
+          <Providers>{children}</Providers>
+        </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }
-
-    
