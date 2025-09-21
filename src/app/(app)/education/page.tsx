@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { CheckCircle, Film } from 'lucide-react';
+import { CheckCircle, Film, PlayCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,6 +11,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogClose,
+} from '@/components/ui/dialog';
 import type { EducationalVideo } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth';
@@ -37,40 +47,77 @@ const VideoAssignmentCard = ({
   onComplete: (videoId: string, points: number) => void;
   isCompleted: boolean;
 }) => (
-  <Card className="overflow-hidden flex flex-col">
-    <div className="relative aspect-video">
-      <Image
-        src={video.imageUrl}
-        alt={video.title}
-        fill
-        className="object-cover"
-        data-ai-hint={video.imageHint}
-      />
-    </div>
-    <CardHeader>
-      <CardTitle className="text-base">{video.title}</CardTitle>
-      <CardDescription className="line-clamp-2 text-xs">{video.description}</CardDescription>
-    </CardHeader>
-    <CardContent className="mt-auto">
-      <div className="flex justify-between items-center">
-        <span className="text-sm font-bold text-primary">{video.points} Points</span>
-        <Button
-          onClick={() => onComplete(video.id, video.points)}
-          disabled={isCompleted}
-          size="sm"
-        >
-          {isCompleted ? (
-            <>
-              <CheckCircle className="mr-2 h-4 w-4" />
-              Completed
-            </>
-          ) : (
-            'Mark as Complete'
-          )}
-        </Button>
-      </div>
-    </CardContent>
-  </Card>
+    <Dialog>
+        <DialogTrigger asChild>
+            <Card className="overflow-hidden flex flex-col cursor-pointer group">
+                <div className="relative aspect-video">
+                <Image
+                    src={video.imageUrl}
+                    alt={video.title}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    data-ai-hint={video.imageHint}
+                />
+                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <PlayCircle className="h-12 w-12 text-white/80" />
+                </div>
+                 {isCompleted && (
+                    <div className="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
+                        <CheckCircle className="h-4 w-4" />
+                        <span>Completed</span>
+                    </div>
+                )}
+                </div>
+                <CardHeader>
+                <CardTitle className="text-base">{video.title}</CardTitle>
+                <CardDescription className="line-clamp-2 text-xs">{video.description}</CardDescription>
+                </CardHeader>
+                 <CardContent className="mt-auto">
+                    <div className="flex justify-between items-center">
+                        <span className="text-sm font-bold text-primary">{video.points} Points</span>
+                         <span className="text-xs text-muted-foreground">Click to watch</span>
+                    </div>
+                </CardContent>
+            </Card>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-2xl">
+             <DialogHeader>
+                <DialogTitle>{video.title}</DialogTitle>
+                <DialogDescription>{video.description}</DialogDescription>
+            </DialogHeader>
+            <div className="aspect-video bg-muted rounded-md flex items-center justify-center">
+                 <div className="relative w-full h-full">
+                    <Image
+                        src={video.imageUrl}
+                        alt={video.title}
+                        fill
+                        className="object-cover rounded-md"
+                    />
+                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                         {/* This would be a real video player */}
+                        <Film className="h-24 w-24 text-white/50" />
+                    </div>
+                 </div>
+            </div>
+             <DialogFooter className="sm:justify-between">
+                <div className="text-sm text-muted-foreground">
+                    {isCompleted ? "You have already earned points for this assignment." : "Points will be awarded after you close this."}
+                </div>
+                <DialogClose asChild>
+                    <Button 
+                        type="button" 
+                        onClick={() => {
+                            if (!isCompleted) {
+                                onComplete(video.id, video.points)
+                            }
+                        }}
+                    >
+                      <X className="mr-2 h-4 w-4" />  Close
+                    </Button>
+                </DialogClose>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
 );
 
 export default function EducationPage() {
@@ -88,6 +135,8 @@ export default function EducationPage() {
       return;
     }
     
+    if (completedVideos.includes(videoId)) return;
+
     addPoints(user.uid, points);
     setCompletedVideos(prev => [...prev, videoId]);
     toast({
