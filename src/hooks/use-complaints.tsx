@@ -23,7 +23,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
     const { user, userData, addPoints } = useAuth();
 
     useEffect(() => {
-        if (!user) {
+        if (!user || !userData) {
             setComplaints([]);
             setMyComplaints([]);
             setLoading(false);
@@ -35,10 +35,15 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
         const complaintsRef = collection(db, "complaints");
         let q;
 
-        if (userData?.role === 'user') {
+        if (userData.role === 'user') {
             q = query(complaintsRef, where("userId", "==", user.uid), orderBy("date", "desc"));
-        } else {
+        } else if (userData.role === 'admin') {
              q = query(complaintsRef, orderBy("date", "desc"));
+        } else if (userData.role === 'employee') {
+            q = query(complaintsRef, where("status", "in", ["Pending", "In Progress"]), orderBy("date", "desc"));
+        } else {
+            setLoading(false);
+            return;
         }
         
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -51,7 +56,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
                  } as Complaint);
             });
 
-            if (userData?.role === 'admin' || userData?.role === 'employee') {
+            if (userData.role === 'admin' || userData.role === 'employee') {
                 setComplaints(complaintsData);
             } else {
                 setMyComplaints(complaintsData);
@@ -64,7 +69,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [user, userData?.role]);
+    }, [user, userData]);
 
 
     const addComplaint = useCallback(async (complaintData: Omit<Complaint, 'id' | 'date' | 'raisedBy' | 'status' | 'userId'>) => {
@@ -80,18 +85,21 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
                 status: 'Pending',
             };
             await addDoc(collection(db, "complaints"), newComplaint);
+            await addPoints(user.uid, 20); // Award 20 points for filing
         } catch (error) {
             console.error("Error adding complaint: ", error);
+            throw new Error("Failed to add complaint.");
         }
-    }, [user, userData]);
+    }, [user, userData, addPoints]);
 
     const resolveComplaint = useCallback(async (complaintId: string, userId: string) => {
         const complaintRef = doc(db, 'complaints', complaintId);
         try {
             await updateDoc(complaintRef, { status: 'Resolved' });
-            await addPoints(userId, 20); // Award 20 points
+            await addPoints(userId, 50); // Award 50 points for resolution
         } catch (error) {
             console.error("Error resolving complaint: ", error);
+            throw new Error("Failed to resolve complaint.");
         }
     }, [addPoints]);
 
