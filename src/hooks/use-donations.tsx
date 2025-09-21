@@ -69,10 +69,6 @@ export function DonationsProvider({ children }: { children: ReactNode }) {
             imageUrl,
             userId: user.uid,
             donatedBy: userData.fullName,
-            roadNumber,
-            street,
-            city,
-            pincode,
             createdAt: Timestamp.now(),
         });
 
