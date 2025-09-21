@@ -49,6 +49,7 @@ export default function AdminEmployeesPage() {
     const password = formData.get('password') as string;
     const joiningDate = formData.get('joiningDate') as string;
     const assignedRoute = formData.get('assignedRoute') as string;
+    const mobileNumber = formData.get('mobileNumber') as string;
 
     const employeeId = 'EMP' + Date.now().toString().slice(-6);
 
@@ -64,6 +65,7 @@ export default function AdminEmployeesPage() {
          employeeId,
          joiningDate,
          assignedRoute,
+         mobileNumber,
        });
 
       toast({
@@ -121,6 +123,10 @@ export default function AdminEmployeesPage() {
                   <Label htmlFor="password">Password</Label>
                   <Input id="password" name="password" type="password" required />
                 </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="mobileNumber">Mobile Number</Label>
+                  <Input id="mobileNumber" name="mobileNumber" type="tel" required />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="joiningDate">Joining Date</Label>
                   <Input id="joiningDate" name="joiningDate" type="date" required />
@@ -147,6 +153,7 @@ export default function AdminEmployeesPage() {
                     <TableHead>Full Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Employee ID</TableHead>
+                    <TableHead>Mobile Number</TableHead>
                     <TableHead>Joining Date</TableHead>
                     <TableHead>Assigned Route</TableHead>
                 </TableRow>
@@ -154,14 +161,14 @@ export default function AdminEmployeesPage() {
             <TableBody>
                 {employeesLoading ? (
                     <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                              <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
                             <p className="mt-2 text-muted-foreground">Loading employees...</p>
                         </TableCell>
                     </TableRow>
                 ) : employees.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                             No employees found. Add one to get started.
                         </TableCell>
                     </TableRow>
@@ -171,6 +178,7 @@ export default function AdminEmployeesPage() {
                             <TableCell>{employee.fullName}</TableCell>
                             <TableCell>{employee.email}</TableCell>
                             <TableCell>{employee.employeeId}</TableCell>
+                            <TableCell>{employee.mobileNumber}</TableCell>
                             <TableCell>{employee.joiningDate}</TableCell>
                             <TableCell>{employee.assignedRoute}</TableCell>
                         </TableRow>

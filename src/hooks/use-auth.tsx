@@ -138,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                             employeeId: 'EMP001',
                             joiningDate: new Date().toISOString().split('T')[0],
                             assignedRoute: 'Default Route',
+                            mobileNumber: 'N/A',
                         });
                     } else if (error.code === 'auth/invalid-credential') {
                         throw new Error('Invalid employee credentials.');

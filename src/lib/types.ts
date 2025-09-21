@@ -75,6 +75,7 @@ export type EmployeeProfile = {
   employeeId: string;
   joiningDate: string;
   assignedRoute: string;
+  mobileNumber: string;
 }
 
 export type AdminProfile = {
