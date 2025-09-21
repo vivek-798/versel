@@ -14,7 +14,8 @@ import {
     User, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
-    signOut 
+    signOut,
+    sendPasswordResetEmail
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, updateDoc, increment } from 'firebase/firestore';
@@ -31,6 +32,7 @@ interface AuthContextType {
     signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
     addPoints: (userId: string, points: number) => Promise<void>;
+    sendPasswordReset: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -68,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             } else {
                 setUser(null);
                 setUserData(null);
-                 if (!pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
+                 if (!pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/' && !pathname.startsWith('/forgot-password')) {
                     router.push('/login/user');
                 }
             }
@@ -154,6 +156,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
+    const sendPasswordReset = useCallback(async (email: string) => {
+        await sendPasswordResetEmail(auth, email);
+    }, []);
+
     const value = {
         user,
         userData,
@@ -161,7 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         logOut,
-        addPoints
+        addPoints,
+        sendPasswordReset
     };
 
     return (
@@ -178,5 +185,3 @@ export function useAuth() {
     }
     return context;
 }
-
-    
