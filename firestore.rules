@@ -1,82 +1,70 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-    
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
+    // Helper function to check if a user has a specific role
     function hasRole(role) {
-      return isSignedIn() && request.auth.token.role == role;
+      return request.auth.token.role == role;
     }
 
-    // Admins can do anything
-    function isAdmin() {
-      return hasRole('admin');
+    // Rules for the 'users' collection
+    match /users/{userId} {
+      // A user can create their own profile
+      allow create: if request.auth.uid == userId;
+      // A user can read or update their own profile
+      allow read, update: if request.auth.uid == userId;
     }
 
-    // Employees have specific access rights
-    function isEmployee() {
-      return hasRole('employee');
+    // Rules for the 'employees' collection
+    match /employees/{employeeId} {
+      // Admins can create employee profiles
+      allow create: if hasRole('admin');
+      // Employees can read their own profile, Admins can read any profile
+      allow read: if request.auth.uid == employeeId || hasRole('admin');
+      // Admins can update any employee profile
+      allow update: if hasRole('admin');
     }
 
-    // Regular users
-    function isUser() {
-        return hasRole('user');
+    // Rules for the 'admins' collection
+    match /admins/{adminId} {
+        // Admins can create their own document (on first login)
+        allow create: if request.auth.uid == adminId;
+        // Admins can read their own profile
+        allow read: if request.auth.uid == adminId;
     }
 
-    // Admins collection: only admins can access their own document
-    match /admins/{uid} {
-      allow read, write: if isAdmin() && isOwner(uid);
-    }
-    
-    // Employees collection
-    match /employees/{uid} {
-      // Admins can create/read/update/delete any employee
-      allow read, write: if isAdmin();
-      // Employees can only read their own profile
-      allow get: if isEmployee() && isOwner(uid);
-    }
-
-    // Users collection
-    match /users/{uid} {
-       // Admins can manage any user
-      allow read, write: if isAdmin();
-      // Users can only read/write/update their own profile
-      allow get, update: if isOwner(uid);
-       // Users can create their own user document during sign-up
-      allow create: if isOwner(uid);
-    }
-    
-    // Complaints collection
+    // Rules for the 'complaints' collection
     match /complaints/{complaintId} {
-      // Admins can read/write any complaint
-      allow read, write: if isAdmin();
-      
-      // Employees can read complaints that are pending/in-progress and can update them
-      allow read: if isEmployee() && resource.data.status in ['Pending', 'In Progress'];
-      allow update: if isEmployee();
-      
-      // Users can create complaints and can read their own complaints
-      allow create: if isUser() && request.resource.data.userId == request.auth.uid;
-      allow read: if isUser() && resource.data.userId == request.auth.uid;
+        // Authenticated users can create complaints
+        allow create: if request.auth != null;
+        // Users can read their own complaints
+        // Employees can read 'Pending' or 'In Progress' complaints
+        // Admins can read all complaints
+        allow read: if (request.auth.uid == resource.data.userId) ||
+                     (hasRole('employee') && resource.data.status in ['Pending', 'In Progress']) ||
+                     (hasRole('admin'));
+        // Employees can update complaints (e.g., to 'Resolved')
+        // Admins can update any complaint
+        allow update: if hasRole('employee') || hasRole('admin');
+    }
+    
+    // Rules for the 'scheduledPickups' collection
+    match /scheduledPickups/{pickupId} {
+        // Any authenticated user can schedule a pickup
+        allow create: if request.auth != null;
+        // Users can see their own scheduled pickups.
+        // Employees and Admins can see all scheduled pickups.
+        allow read: if request.auth.uid == resource.data.userId || hasRole('employee') || hasRole('admin');
     }
 
-    // Scheduled Pickups collection
-    match /scheduledPickups/{pickupId} {
-      // Admins can read/write any pickup
-      allow read, write: if isAdmin();
-      // Employees can read all pickups
-      allow read: if isEmployee();
-      // Users can create pickups and read their own
-      allow create: if isUser() && request.resource.data.userId == request.auth.uid;
-      allow read: if isUser() && resource.data.userId == request.auth.uid;
+    // Rules for the 'donations' collection
+    match /donations/{donationId} {
+        // Any authenticated user can create (donate) an item
+        allow create: if request.auth != null;
+        // Any authenticated user can read the list of donations
+        allow list, get: if request.auth != null;
+        // Only the user who donated the item can update or delete it
+        allow update, delete: if request.auth.uid == resource.data.userId;
     }
   }
 }

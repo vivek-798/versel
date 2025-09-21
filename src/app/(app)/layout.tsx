@@ -52,6 +52,9 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { UsersProvider } from '@/hooks/use-users';
 import { EmployeesProvider } from '@/hooks/use-employees';
 import { useRouter } from 'next/navigation';
+import { DonationsProvider } from '@/hooks/use-donations';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -229,27 +232,40 @@ function AppHeader() {
   );
 }
 
+const AppProviders = ({ children }: { children: React.ReactNode }) => (
+  <ComplaintsProvider>
+    <ScheduledPickupsProvider>
+      <UsersProvider>
+        <EmployeesProvider>
+          <DonationsProvider>
+            {children}
+          </DonationsProvider>
+        </EmployeesProvider>
+      </UsersProvider>
+    </ScheduledPickupsProvider>
+  </ComplaintsProvider>
+);
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { loading } = useAuth();
   return (
     <SidebarProvider>
       <AuthProvider>
-        <ComplaintsProvider>
-          <ScheduledPickupsProvider>
-            <UsersProvider>
-               <EmployeesProvider>
-                <div className="flex min-h-screen">
-                  <AppSidebar />
-                  <SidebarInset className="flex flex-col flex-1">
-                    <AppHeader />
-                    <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-                      {children}
-                    </main>
-                  </SidebarInset>
-                </div>
-              </EmployeesProvider>
-            </UsersProvider>
-          </ScheduledPickupsProvider>
-        </ComplaintsProvider>
+        <div className="flex min-h-screen">
+          <AppSidebar />
+          <SidebarInset className="flex flex-col flex-1">
+            <AppHeader />
+            <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+              {loading ? (
+                 <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                 </div>
+              ) : (
+                <AppProviders>{children}</AppProviders>
+              )}
+            </main>
+          </SidebarInset>
+        </div>
       </AuthProvider>
     </SidebarProvider>
   );

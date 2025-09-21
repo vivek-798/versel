@@ -18,7 +18,8 @@ export type DonationItem = {
   title: string;
   description:string;
   imageUrl: string;
-  imageHint: string;
+  donatedBy: string;
+  userId: string;
 };
 
 export type EducationalVideo = {
