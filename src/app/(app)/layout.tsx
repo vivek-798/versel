@@ -51,6 +51,7 @@ import { ComplaintsProvider } from '@/hooks/use-complaints';
 import { useAuth } from '@/hooks/use-auth';
 import { UsersProvider } from '@/hooks/use-users';
 import { EmployeesProvider } from '@/hooks/use-employees';
+import { useRouter } from 'next/navigation';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -78,10 +79,16 @@ const employeeNavItems = [
 
 function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { userData, user, logOut } = useAuth();
   const role = userData?.role;
   const userName = userData?.fullName ?? '...';
   const userEmail = user?.email ?? '...';
+
+  const handleLogout = async () => {
+    await logOut();
+    router.replace('/login');
+  }
 
   const isActive = (href: string) => {
     // Exact match for dashboard-like pages, prefix for others.
@@ -195,7 +202,7 @@ function AppSidebar() {
               <span>Profile</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logOut}>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               <span>Log out</span>
             </DropdownMenuItem>
@@ -245,3 +252,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    

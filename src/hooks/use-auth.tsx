@@ -59,7 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         if (docSnap.exists()) {
                             setUserData(docSnap.data() as UserProfile | EmployeeProfile | AdminProfile);
                         } else {
-                            setUserData(null);
+                            // This can happen if the doc is deleted while user is logged in.
+                            signOut(auth);
                         }
                     }, (error) => {
                         console.error("Snapshot listener error:", error);
@@ -71,11 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 } else {
                      // This can happen temporarily if the cloud function hasn't run yet.
                      // The logic in `signIn` handles waiting, but if a user refreshes
-                     // at the exact wrong moment, we might need to handle it.
-                     // For now, we sign out to prevent being in a broken state.
+                     // at the exact wrong moment, we must sign out to prevent being in a broken state.
                     await signOut(auth);
-                    setUser(null);
-                    setUserData(null);
                 }
 
             } else {
@@ -131,16 +129,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Force refresh of token to get custom claims. This is the crucial part.
-        await userCredential.user.getIdToken(true);
-        let idTokenResult = await userCredential.user.getIdTokenResult();
+        // It might take a few moments for the Cloud Function to set the role claim.
+        let idTokenResult = await userCredential.user.getIdTokenResult(true);
         let actualRole = idTokenResult.claims.role as UserRole | undefined;
 
-        // If the role is still not set, wait and try again. The Cloud Function might be slow.
-        if (!actualRole) {
-            await new Promise(resolve => setTimeout(resolve, 2500)); // Wait for Cloud Function
-            await userCredential.user.getIdToken(true); // Re-force refresh
-            idTokenResult = await userCredential.user.getIdTokenResult();
+        // Retry logic to wait for the cloud function to set the custom claim
+        let retries = 3;
+        while (!actualRole && retries > 0) {
+            await new Promise(resolve => setTimeout(resolve, 1500)); // Wait for Cloud Function
+            idTokenResult = await userCredential.user.getIdTokenResult(true); // Re-force refresh
             actualRole = idTokenResult.claims.role as UserRole | undefined;
+            retries--;
         }
 
         if (actualRole !== expectedRole) {
@@ -184,16 +183,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const logOut = useCallback(async () => {
         await signOut(auth);
-        setUserData(null);
-        setUser(null);
-        router.replace('/login/user');
-    }, [router]);
+    }, []);
     
     const addPoints = useCallback(async (userId: string, points: number) => {
         const userRef = doc(db, 'users', userId);
-        await updateDoc(userRef, {
-            points: increment(points)
-        });
+        try {
+            await updateDoc(userRef, {
+                points: increment(points)
+            });
+        } catch (error) {
+            // It's possible for an admin to not have a 'users' doc, so we can ignore this error for them.
+            if ((error as any).code !== 'not-found') {
+                 console.error("Failed to add points:", error);
+            }
+        }
     }, []);
 
     const value = {
