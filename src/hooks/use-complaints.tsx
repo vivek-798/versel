@@ -23,12 +23,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
     const { user, userData, addPoints } = useAuth();
 
     useEffect(() => {
-        if (!user || !userData) {
-            setComplaints([]);
-            setMyComplaints([]);
-            setLoading(false);
-            return;
-        };
+        if (!user || !userData) return;
 
         setLoading(true);
 
@@ -37,13 +32,8 @@ export function ComplaintsProvider({ children }: { children: ReactNode }) {
 
         if (userData.role === 'user') {
             q = query(complaintsRef, where("userId", "==", user.uid), orderBy("date", "desc"));
-        } else if (userData.role === 'admin') {
-             q = query(complaintsRef, orderBy("date", "desc"));
-        } else if (userData.role === 'employee') {
-            q = query(complaintsRef, where("status", "in", ["Pending", "In Progress"]), orderBy("date", "desc"));
         } else {
-            setLoading(false);
-            return;
+             q = query(complaintsRef, orderBy("date", "desc"));
         }
         
         const unsubscribe = onSnapshot(q, (querySnapshot) => {

@@ -17,9 +17,8 @@ import {
     signOut 
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc, getDoc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import type { UserProfile, EmployeeProfile, AdminProfile } from '@/lib/types';
 
 export type UserRole = 'user' | 'admin' | 'employee';
@@ -28,7 +27,7 @@ interface AuthContextType {
     user: User | null;
     userData: UserProfile | EmployeeProfile | AdminProfile | null;
     loading: boolean;
-    signIn: (email: string, pass: string, role: UserRole) => Promise<UserRole>;
+    signIn: (email: string, pass: string, role: UserRole) => Promise<void>;
     signUp: (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode: string, state: string, mobileNumber: string) => Promise<void>;
     logOut: () => Promise<void>;
     addPoints: (userId: string, points: number) => Promise<void>;
@@ -45,37 +44,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            setLoading(true);
             if (user) {
                 setUser(user);
-
-                const idTokenResult = await user.getIdTokenResult();
-                const userRole = idTokenResult.claims.role as UserRole;
-                
-                if (userRole) {
-                    const docRef = doc(db, `${userRole}s`, user.uid);
-                    // Use onSnapshot to listen for real-time updates
-                     const unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
-                        if (docSnap.exists()) {
-                            setUserData(docSnap.data() as UserProfile | EmployeeProfile | AdminProfile);
-                        } else {
-                            // This can happen if the doc is deleted while user is logged in.
-                            signOut(auth);
-                        }
-                    }, (error) => {
-                        console.error("Snapshot listener error:", error);
-                        // Potentially sign out if permissions are lost
-                        signOut(auth);
-                    });
-                     // In a real app, you would manage this unsubscribe function,
-                    // possibly by returning it from this useEffect to be called on cleanup.
+                // Check all possible collections for user data
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) {
+                    setUserData(userDoc.data() as UserProfile);
                 } else {
-                     // This can happen temporarily if the cloud function hasn't run yet.
-                     // The logic in `signIn` handles waiting, but if a user refreshes
-                     // at the exact wrong moment, we must sign out to prevent being in a broken state.
-                    await signOut(auth);
+                    const employeeDoc = await getDoc(doc(db, 'employees', user.uid));
+                    if (employeeDoc.exists()) {
+                        setUserData(employeeDoc.data() as EmployeeProfile);
+                    } else {
+                         const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+                        if (adminDoc.exists()) {
+                            setUserData(adminDoc.data() as AdminProfile);
+                        } else {
+                            // No user data found, which could be an issue.
+                            // For now, we'll let it be null and handle it in UI.
+                             setUserData(null);
+                        }
+                    }
                 }
-
             } else {
                 setUser(null);
                 setUserData(null);
@@ -91,73 +80,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
 
-    const signIn = useCallback(async (email: string, pass: string, expectedRole: UserRole): Promise<UserRole> => {
+    const signIn = useCallback(async (email: string, pass: string, role: UserRole) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, pass).catch(async (error) => {
-            // This special case handles the very first login for a hardcoded admin/employee
-            if (error.code === 'auth/user-not-found' && (expectedRole === 'admin' || expectedRole === 'employee')) {
-                const isDefaultAdmin = expectedRole === 'admin' && email === 'admin@gmail.com' && pass === 'admin7981';
-                const isDefaultEmployee = expectedRole === 'employee' && email === 'employee@gmail.com' && pass === 'employee798'
-                 if (isDefaultAdmin || isDefaultEmployee) {
-                     return await createUserWithEmailAndPassword(auth, email, pass);
-                }
+             if (error.code === 'auth/user-not-found' && role === 'admin' && email === 'admin@gmail.com') {
+                 // Create admin user if it's the first time
+                 return await createUserWithEmailAndPassword(auth, email, pass);
             }
             throw error;
         });
 
-        const uid = userCredential.user.uid;
-        
-        // This block handles creating the Firestore document for the first-time admin/employee
-        const collectionName = `${expectedRole}s`;
-        const docRef = doc(db, collectionName, uid);
+        const user = userCredential.user;
+        const collectionName = `${role}s`;
+        const docRef = doc(db, collectionName, user.uid);
         const docSnap = await getDoc(docRef);
 
-        if (!docSnap.exists() && (expectedRole === 'admin' || expectedRole === 'employee')) {
-            if (expectedRole === 'admin') {
-                await setDoc(docRef, { uid, email, fullName: 'Admin', role: 'admin' });
-            }
-            // For this special case, create a default employee record
-            if (expectedRole === 'employee' && email === 'employee@gmail.com') {
-                 await setDoc(docRef, {
-                    uid, email, fullName: 'Default Employee', role: 'employee', 
-                    employeeId: 'EMP' + Date.now().toString().slice(-6),
-                    joiningDate: new Date().toISOString().split('T')[0],
-                    assignedRoute: 'Default Route',
-                    mobileNumber: 'N/A'
-                });
-            }
-            // The Cloud Function will be triggered by this setDoc. We must wait for it.
-        }
-
-        // Force refresh of token to get custom claims. This is the crucial part.
-        // It might take a few moments for the Cloud Function to set the role claim.
-        let idTokenResult = await userCredential.user.getIdTokenResult(true);
-        let actualRole = idTokenResult.claims.role as UserRole | undefined;
-
-        // Retry logic to wait for the cloud function to set the custom claim
-        let retries = 3;
-        while (!actualRole && retries > 0) {
-            await new Promise(resolve => setTimeout(resolve, 1500)); // Wait for Cloud Function
-            idTokenResult = await userCredential.user.getIdTokenResult(true); // Re-force refresh
-            actualRole = idTokenResult.claims.role as UserRole | undefined;
-            retries--;
-        }
-
-        if (actualRole !== expectedRole) {
-            await signOut(auth);
-            throw new Error(`Login failed. This account does not have ${expectedRole} permissions.`);
+        if (!docSnap.exists() && role === 'admin') {
+            // Create admin document if it doesn't exist
+            await setDoc(docRef, { uid: user.uid, email, fullName: 'Admin', role: 'admin' });
         }
         
-        // Now that we have the role, we can safely get the document.
-        const finalDocSnap = await getDoc(doc(db, `${actualRole}s`, uid));
-        if (finalDocSnap.exists()) {
-             setUserData(finalDocSnap.data() as UserProfile | EmployeeProfile | AdminProfile);
-        } else {
-            // This should not happen if the logic above is correct
+        // This is a simplified validation. In a real app, you'd rely on custom claims.
+        if (role === 'admin' && email !== 'admin@gmail.com') {
             await signOut(auth);
-            throw new Error('User profile document not found.');
+            throw new Error("This email is not authorized for admin access.");
         }
-
-        return actualRole!;
     }, []);
 
     const signUp = useCallback(async (email: string, pass: string, fullName: string, houseNumber: string, roadNumber: string, street: string, city: string, pincode:string, state: string, mobileNumber: string) => {
@@ -182,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const logOut = useCallback(async () => {
+        setUserData(null);
         await signOut(auth);
     }, []);
     
@@ -208,15 +155,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logOut,
         addPoints
     };
-
-    const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register') || pathname === '/';
-    if (loading && !isAuthPage) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <Loader2 className="h-16 w-16 animate-spin text-primary" />
-            </div>
-        );
-    }
 
     return (
         <AuthContext.Provider value={value}>
