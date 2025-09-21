@@ -96,3 +96,28 @@ export type DonationItem = {
 export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
     createdAt: Timestamp;
 };
+
+export type UserPenalty = {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userAddress: {
+    houseNumber: string;
+    street: string;
+    city: string;
+  };
+  reason: {
+    skippedDry: boolean;
+    skippedWet: boolean;
+    details: string;
+  };
+  reportedBy: string; // Employee Name
+  reportedAt: Date;
+  status: 'Pending' | 'Penalty Applied' | 'Dismissed';
+  penaltyAmount?: number;
+};
+
+export type FirestoreUserPenalty = Omit<UserPenalty, 'id' | 'reportedAt'> & {
+  reportedAt: Timestamp;
+};

@@ -17,6 +17,7 @@ import {
   Shield,
   Route,
   Trophy,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -52,6 +53,7 @@ import { EmployeesProvider } from '@/hooks/use-employees';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
+import { UserPenaltiesProvider } from '@/hooks/use-user-penalties';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -68,12 +70,14 @@ const adminNavItems = [
   { href: '/admin/complaints', icon: Shield, label: 'All Complaints' },
   { href: '/admin/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
   { href: '/admin/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { href: '/admin/penalties', icon: ShieldAlert, label: 'User Penalties' },
 ];
 
 const employeeNavItems = [
   { href: '/employee/route', icon: Route, label: 'My Route' },
   { href: '/employee/complaints', icon: MessageSquareWarning, label: 'Assigned Complaints' },
   { href: '/employee/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
+  { href: '/employee/raise-complaint', icon: ShieldAlert, label: 'Raise Complaint' },
 ];
 
 function AppSidebar() {
@@ -233,7 +237,9 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => (
     <ScheduledPickupsProvider>
       <UsersProvider>
         <EmployeesProvider>
+          <UserPenaltiesProvider>
             {children}
+          </UserPenaltiesProvider>
         </EmployeesProvider>
       </UsersProvider>
     </ScheduledPickupsProvider>

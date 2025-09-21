@@ -10,6 +10,7 @@ import {
   CalendarPlus,
   MessageSquarePlus,
   Trophy,
+  ShieldAlert,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,8 @@ import {
 import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
 import { format } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
+import { useUserPenalties } from '@/hooks/use-user-penalties';
+import { Badge } from '@/components/ui/badge';
 
 const notifications = [
     {
@@ -56,6 +59,7 @@ const notifications = [
 export default function DashboardPage() {
   const { pickups } = useScheduledPickups();
   const { userData } = useAuth();
+  const { myPenalties } = useUserPenalties();
   
   const userPoints = (userData as any)?.points ?? 0;
 
@@ -164,6 +168,60 @@ export default function DashboardPage() {
           ) : (
             <p className="text-sm text-muted-foreground">No pickups scheduled.</p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-2 xl:col-span-4">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ShieldAlert className="h-5 w-5 text-destructive" />
+            My Penalties
+          </CardTitle>
+          <CardDescription>
+            A history of non-compliance reports filed against you.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+           <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>Penalty Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {myPenalties.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      No penalties found. Keep up the good work!
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  myPenalties.map(penalty => (
+                    <TableRow key={penalty.id}>
+                      <TableCell>{format(penalty.reportedAt, 'PPP')}</TableCell>
+                      <TableCell>
+                        <ul className="list-disc list-inside text-sm">
+                          {penalty.reason.skippedDry && <li>Skipped Dry Waste</li>}
+                          {penalty.reason.skippedWet && <li>Skipped Wet Waste</li>}
+                        </ul>
+                         <p className="text-xs text-muted-foreground mt-1 truncate">{penalty.reason.details}</p>
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {penalty.penaltyAmount ? `$${penalty.penaltyAmount.toFixed(2)}` : 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={penalty.status === 'Penalty Applied' ? 'destructive' : 'default'}>
+                          {penalty.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+           </Table>
         </CardContent>
       </Card>
     </div>
