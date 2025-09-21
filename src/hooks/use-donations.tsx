@@ -1,6 +1,6 @@
 'use client';
 
-import type { DonationItem } from "@/lib/types";
+import type { DonationItem, FirestoreDonationItem } from "@/lib/types";
 import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
 import { db, storage } from "@/lib/firebase";
 import { collection, addDoc, onSnapshot, query, orderBy, Timestamp } from "firebase/firestore";
@@ -33,7 +33,12 @@ export function DonationsProvider({ children }: { children: ReactNode }) {
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const items: DonationItem[] = [];
             querySnapshot.forEach((doc) => {
-                items.push({ id: doc.id, ...doc.data() } as DonationItem);
+                const data = doc.data() as FirestoreDonationItem;
+                items.push({ 
+                    id: doc.id,
+                    ...data,
+                    createdAt: data.createdAt.toDate() // Convert Timestamp to Date
+                 } as DonationItem);
             });
             setDonationItems(items);
             setLoading(false);

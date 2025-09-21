@@ -24,8 +24,12 @@ export type DonationItem = {
   street: string;
   city: string;
   pincode: string;
-  createdAt: Timestamp;
+  createdAt: Date;
 };
+
+export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
+  createdAt: Timestamp;
+}
 
 export type EducationalVideo = {
   id: string;
