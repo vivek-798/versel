@@ -31,7 +31,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
@@ -43,12 +42,11 @@ const statusVariant = {
 
 export default function AdminPenaltiesPage() {
   const { penalties, applyPenalty, dismissPenalty, loading } = useUserPenalties();
-  const [penaltyAmount, setPenaltyAmount] = React.useState(50);
   const { toast } = useToast();
 
   const handleApplyPenalty = async (penaltyId: string) => {
     try {
-      await applyPenalty(penaltyId, penaltyAmount);
+      await applyPenalty(penaltyId, 50);
       toast({ title: 'Success', description: 'Penalty has been applied.' });
     } catch (error) {
       toast({ title: 'Error', description: 'Failed to apply penalty.', variant: 'destructive' });
@@ -114,7 +112,6 @@ export default function AdminPenaltiesPage() {
                         {penalty.reason.skippedDry && <li>Skipped Dry Waste</li>}
                         {penalty.reason.skippedWet && <li>Skipped Wet Waste</li>}
                     </ul>
-                    <p className="text-xs text-muted-foreground mt-1 truncate">{penalty.reason.details}</p>
                   </TableCell>
                   <TableCell>{penalty.reportedBy}</TableCell>
                   <TableCell>
@@ -136,20 +133,11 @@ export default function AdminPenaltiesPage() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                <AlertDialogTitle>Apply Penalty to {penalty.userName}?</AlertDialogTitle>
+                                <AlertDialogTitle>Apply $50 Penalty to {penalty.userName}?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This will add a financial penalty to the user's account. This action cannot be undone.
                                 </AlertDialogDescription>
                                 </AlertDialogHeader>
-                                <div className="space-y-2">
-                                    <Label htmlFor="penalty-amount">Penalty Amount ($)</Label>
-                                    <Input
-                                        id="penalty-amount"
-                                        type="number"
-                                        value={penaltyAmount}
-                                        onChange={(e) => setPenaltyAmount(Number(e.target.value))}
-                                    />
-                                </div>
                                 <AlertDialogFooter>
                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                                 <AlertDialogAction onClick={() => handleApplyPenalty(penalty.id)}>Confirm</AlertDialogAction>

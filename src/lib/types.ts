@@ -87,10 +87,6 @@ export type DonationItem = {
     description: string;
     imageUrl: string;
     createdAt: Date;
-    roadNumber: string;
-    street: string;
-    city: string;
-    pincode: string;
 };
 
 export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
@@ -110,7 +106,6 @@ export type UserPenalty = {
   reason: {
     skippedDry: boolean;
     skippedWet: boolean;
-    details: string;
   };
   reportedBy: string; // Employee Name
   reportedAt: Date;

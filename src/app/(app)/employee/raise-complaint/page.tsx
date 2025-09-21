@@ -15,7 +15,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { useUserPenalties } from '@/hooks/use-user-penalties';
@@ -29,7 +28,6 @@ const penaltySchema = z.object({
   city: z.string().min(1, 'City is required.'),
   skippedDry: z.boolean().optional(),
   skippedWet: z.boolean().optional(),
-  details: z.string().min(10, 'Please provide at least 10 characters for details.'),
 }).refine(data => data.skippedDry || data.skippedWet, {
   message: "At least one reason for the penalty must be selected.",
   path: ["skippedDry"],
@@ -40,7 +38,7 @@ export default function RaiseComplaintPage() {
   const { users, loading: usersLoading } = useUsers();
   const { toast } = useToast();
   
-  const { register, handleSubmit, formState: { errors }, control } = useForm<z.infer<typeof penaltySchema>>({
+  const { register, handleSubmit, formState: { errors }, control, reset } = useForm<z.infer<typeof penaltySchema>>({
     resolver: zodResolver(penaltySchema),
     defaultValues: {
       houseNumber: '',
@@ -48,7 +46,6 @@ export default function RaiseComplaintPage() {
       city: '',
       skippedDry: false,
       skippedWet: false,
-      details: '',
     },
   });
 
@@ -85,14 +82,13 @@ export default function RaiseComplaintPage() {
         reason: {
           skippedDry: !!data.skippedDry,
           skippedWet: !!data.skippedWet,
-          details: data.details,
         },
       });
       toast({
         title: "Complaint Raised",
         description: `A penalty report has been filed against ${targetUser.fullName}.`,
       });
-      // Reset form if needed
+      reset();
     } catch (error: any) {
       toast({
         title: "Error",
@@ -182,17 +178,6 @@ export default function RaiseComplaintPage() {
                 </div>
                 {errors.skippedDry && <p className="text-sm font-medium text-destructive">{errors.skippedDry.message}</p>}
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="details">Additional Details</Label>
-              <Textarea
-                id="details"
-                placeholder="e.g., User has been mixing waste for the past 3 collection cycles."
-                {...register('details')}
-              />
-              {errors.details && <p className="text-sm font-medium text-destructive">{errors.details.message}</p>}
-            </div>
-
           </CardContent>
           <CardFooter>
             <Button type="submit" disabled={loading || usersLoading}>

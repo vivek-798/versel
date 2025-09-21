@@ -207,7 +207,6 @@ export default function DashboardPage() {
                           {penalty.reason.skippedDry && <li>Skipped Dry Waste</li>}
                           {penalty.reason.skippedWet && <li>Skipped Wet Waste</li>}
                         </ul>
-                         <p className="text-xs text-muted-foreground mt-1 truncate">{penalty.reason.details}</p>
                       </TableCell>
                       <TableCell className="font-medium">
                         {penalty.penaltyAmount ? `$${penalty.penaltyAmount.toFixed(2)}` : 'N/A'}
