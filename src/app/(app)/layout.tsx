@@ -9,7 +9,6 @@ import {
   ChevronDown,
   GraduationCap,
   Grid3x3,
-  HeartHandshake,
   LogOut,
   Map,
   MessageSquareWarning,
@@ -17,7 +16,6 @@ import {
   Users,
   Shield,
   Route,
-  Share2,
   Trophy,
 } from 'lucide-react';
 import {
@@ -52,7 +50,6 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { UsersProvider } from '@/hooks/use-users';
 import { EmployeesProvider } from '@/hooks/use-employees';
 import { useRouter } from 'next/navigation';
-import { DonationsProvider } from '@/hooks/use-donations';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
 
@@ -62,8 +59,7 @@ const userNavItems = [
   { href: '/dashboard', icon: Grid3x3, label: 'Dashboard' },
   { href: '/schedule', icon: CalendarClock, label: 'Schedule Pickup' },
   { href: '/complaints', icon: MessageSquareWarning, label: 'Complaints' },
-  { href: '/donations', icon: HeartHandshake, label: 'Donations' },
-  { href: '/education', icon: GraduationCap, label: 'Learn' },
+  { href: '/education', icon: GraduationCap, label: 'Assignments' },
   { href: '/facilities', icon: Map, label: 'Nearby Facilities' },
 ];
 
@@ -237,9 +233,7 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => (
     <ScheduledPickupsProvider>
       <UsersProvider>
         <EmployeesProvider>
-          <DonationsProvider>
             {children}
-          </DonationsProvider>
         </EmployeesProvider>
       </UsersProvider>
     </ScheduledPickupsProvider>

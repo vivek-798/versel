@@ -13,24 +13,6 @@ export type Complaint = {
   imageUrl?: string;
 };
 
-export type DonationItem = {
-  id: string;
-  title: string;
-  description:string;
-  imageUrl: string;
-  donatedBy: string;
-  userId: string;
-  roadNumber: string;
-  street: string;
-  city: string;
-  pincode: string;
-  createdAt: Date;
-};
-
-export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
-  createdAt: Timestamp;
-}
-
 export type EducationalVideo = {
   id: string;
   title: string;
@@ -38,6 +20,7 @@ export type EducationalVideo = {
   imageUrl: string;
   imageHint: string;
   type: 'adult' | 'child';
+  points: number;
 };
 
 export type Facility = {

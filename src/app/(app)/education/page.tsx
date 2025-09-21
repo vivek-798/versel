@@ -1,5 +1,9 @@
+'use client';
+
+import React, { useState } from 'react';
 import Image from 'next/image';
-import { PlayCircle } from 'lucide-react';
+import { CheckCircle, Film } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -7,9 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { EducationalVideo } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
 
 const videos: EducationalVideo[] = PlaceHolderImages
   .filter(img => img.id.startsWith('education-'))
@@ -20,62 +25,96 @@ const videos: EducationalVideo[] = PlaceHolderImages
     imageUrl: img.imageUrl,
     imageHint: img.imageHint,
     type: img.id.includes('child') ? 'child' : 'adult',
+    points: 10,
   }));
 
-const adultVideos = videos.filter(v => v.type === 'adult');
-const childVideos = videos.filter(v => v.type === 'child');
-
-const VideoCard = ({ video }: { video: EducationalVideo }) => (
-  <Card className="overflow-hidden group cursor-pointer">
+const VideoAssignmentCard = ({
+  video,
+  onComplete,
+  isCompleted,
+}: {
+  video: EducationalVideo;
+  onComplete: (videoId: string, points: number) => void;
+  isCompleted: boolean;
+}) => (
+  <Card className="overflow-hidden flex flex-col">
     <div className="relative aspect-video">
       <Image
         src={video.imageUrl}
         alt={video.title}
         fill
-        className="object-cover transition-transform duration-300 group-hover:scale-105"
+        className="object-cover"
         data-ai-hint={video.imageHint}
       />
-      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <PlayCircle className="h-16 w-16 text-white/80" />
-      </div>
     </div>
     <CardHeader>
       <CardTitle className="text-base">{video.title}</CardTitle>
       <CardDescription className="line-clamp-2 text-xs">{video.description}</CardDescription>
     </CardHeader>
+    <CardContent className="mt-auto">
+      <div className="flex justify-between items-center">
+        <span className="text-sm font-bold text-primary">{video.points} Points</span>
+        <Button
+          onClick={() => onComplete(video.id, video.points)}
+          disabled={isCompleted}
+          size="sm"
+        >
+          {isCompleted ? (
+            <>
+              <CheckCircle className="mr-2 h-4 w-4" />
+              Completed
+            </>
+          ) : (
+            'Mark as Complete'
+          )}
+        </Button>
+      </div>
+    </CardContent>
   </Card>
 );
 
 export default function EducationPage() {
+  const [completedVideos, setCompletedVideos] = useState<string[]>([]);
+  const { user, addPoints } = useAuth();
+  const { toast } = useToast();
+
+  const handleCompleteVideo = (videoId: string, points: number) => {
+    if (!user) {
+      toast({
+        title: "Not Logged In",
+        description: "You must be logged in to complete assignments.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    addPoints(user.uid, points);
+    setCompletedVideos(prev => [...prev, videoId]);
+    toast({
+      title: "Assignment Completed!",
+      description: `You've earned ${points} reward points.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Education Center</h1>
+        <h1 className="text-3xl font-bold font-headline">Assignment Center</h1>
         <p className="text-muted-foreground">
-          Knowledge is power. Learn how to manage waste effectively.
+          Complete assignments by watching videos and earn reward points!
         </p>
       </div>
 
-      <Tabs defaultValue="adults" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 max-w-md">
-          <TabsTrigger value="adults">For Adults & Workers</TabsTrigger>
-          <TabsTrigger value="children">For Children</TabsTrigger>
-        </TabsList>
-        <TabsContent value="adults">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-            {adultVideos.map((video) => (
-              <VideoCard key={video.id} video={video} />
-            ))}
-          </div>
-        </TabsContent>
-        <TabsContent value="children">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-            {childVideos.map((video) => (
-              <VideoCard key={video.id} video={video} />
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {videos.map((video) => (
+          <VideoAssignmentCard
+            key={video.id}
+            video={video}
+            onComplete={handleCompleteVideo}
+            isCompleted={completedVideos.includes(video.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 }

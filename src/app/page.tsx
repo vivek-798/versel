@@ -12,19 +12,21 @@ import {
   ArrowRight,
   Calendar,
   CalendarClock,
+  GraduationCap,
   HeartHandshake,
   MapPin,
   MessageSquareWarning,
+  PlayCircle,
   Shield,
   User,
   UserCog,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { EducationalVideo } from '@/lib/types';
+
 
 const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-landing');
-const donationImage1 = PlaceHolderImages.find((img) => img.id === 'donation-2');
-const donationImage2 = PlaceHolderImages.find((img) => img.id === 'donation-4');
 
 const campaigns = [
   {
@@ -39,7 +41,7 @@ const campaigns = [
     date: 'Sunday, Nov 26, 2023',
     location: 'City Mall Parking Lot',
     description:
-      "Bring your plastics, glass, and paper for our city-wide recycling drive. Let's make recycling a habit!",
+      "Bring your plastics, glass, and paper for our city-wide recycling drive. Let's make recycling a habit.",
   },
   {
     title: 'Tree Planting Day',
@@ -49,6 +51,39 @@ const campaigns = [
       'Help us plant 500 new saplings to restore our local green cover. A great activity for the whole family.',
   },
 ];
+
+const childVideos: EducationalVideo[] = PlaceHolderImages
+  .filter(img => img.id.startsWith('education-child'))
+  .map(img => ({
+    id: img.id,
+    title: img.description,
+    description: `Learn about ${img.imageHint} and how you can contribute to a greener planet.`,
+    imageUrl: img.imageUrl,
+    imageHint: img.imageHint,
+    type: 'child',
+    points: 0
+  }));
+
+const VideoCard = ({ video }: { video: EducationalVideo }) => (
+  <Card className="overflow-hidden group cursor-pointer">
+    <div className="relative aspect-video">
+      <Image
+        src={video.imageUrl}
+        alt={video.title}
+        fill
+        className="object-cover transition-transform duration-300 group-hover:scale-105"
+        data-ai-hint={video.imageHint}
+      />
+      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <PlayCircle className="h-16 w-16 text-white/80" />
+      </div>
+    </div>
+    <CardHeader>
+      <CardTitle className="text-base">{video.title}</CardTitle>
+    </CardHeader>
+  </Card>
+);
+
 
 export default function Home() {
   return (
@@ -67,7 +102,7 @@ export default function Home() {
           >
             Features
           </Link>
-          <Link href="/education" className="hover:text-primary transition-colors">
+          <Link href="#learn" className="hover:text-primary transition-colors">
             Learn
           </Link>
           <Link href="/facilities" className="hover:text-primary transition-colors">
@@ -154,7 +189,7 @@ export default function Home() {
                 to a healthier planet, all in one place.
               </p>
             </div>
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid md:grid-cols-2 gap-8">
               <Card className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader className="flex flex-row items-center gap-4">
                   <div className="p-3 rounded-full bg-primary/10 text-primary">
@@ -187,15 +222,13 @@ export default function Home() {
               <Card className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader className="flex flex-row items-center gap-4">
                   <div className="p-3 rounded-full bg-primary/10 text-primary">
-                    <HeartHandshake className="h-6 w-6" />
+                    <GraduationCap className="h-6 w-6" />
                   </div>
-                  <CardTitle>Donate & Discover</CardTitle>
+                  <CardTitle>Learn & Earn</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    Give pre-loved items a new life. Post things you no longer
-                    need on our donation platform and help reduce landfill
-                    waste.
+                    Watch short educational videos about waste management and complete assignments to earn reward points.
                   </p>
                 </CardContent>
               </Card>
@@ -203,47 +236,20 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="donate" className="py-20 md:py-28">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6">
-                <h2 className="text-3xl md:text-4xl font-headline font-bold">
-                  Give Your Items a Second Life
-                </h2>
-                <p className="text-lg text-muted-foreground">
-                  Don't throw away what someone else might treasure. Our
-                  donation platform makes it easy to find a new home for your
-                  gently used items, reducing waste and supporting your
-                  community.
-                </p>
-                <Button size="lg" asChild>
-                  <Link href="/donations">
-                    Start Donating <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                {donationImage1 && (
-                  <Image
-                    src={donationImage1.imageUrl}
-                    alt={donationImage1.description}
-                    width={300}
-                    height={400}
-                    className="rounded-xl shadow-lg object-cover"
-                    data-ai-hint={donationImage1.imageHint}
-                  />
-                )}
-                {donationImage2 && (
-                  <Image
-                    src={donationImage2.imageUrl}
-                    alt={donationImage2.description}
-                    width={300}
-                    height={400}
-                    className="rounded-xl shadow-lg object-cover mt-8"
-                    data-ai-hint={donationImage2.imageHint}
-                  />
-                )}
-              </div>
+        <section id="learn" className="py-20 md:py-28">
+           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center space-y-4 mb-12">
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                Fun Learning for Kids
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Engaging videos to teach the next generation about recycling and protecting our planet.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+              {childVideos.map((video) => (
+                <VideoCard key={video.id} video={video} />
+              ))}
             </div>
           </div>
         </section>
