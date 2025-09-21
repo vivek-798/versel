@@ -53,8 +53,8 @@ export default function AdminEmployeesPage() {
     const employeeId = 'EMP' + Date.now().toString().slice(-6);
 
     try {
-       const tempAuth = auth;
-       const userCredential = await createUserWithEmailAndPassword(tempAuth, email, password);
+       // Use the main auth instance
+       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
        
        await setDoc(doc(db, 'employees', userCredential.user.uid), {
          uid: userCredential.user.uid,
