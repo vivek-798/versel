@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
     try {
       await signIn(email, password, 'admin');
       toast({ title: 'Admin Login Successful', description: 'Redirecting to dashboard...' });
-      router.push('/admin/employees');
+      router.replace('/admin/employees');
     } catch (err) {
       setError((err as Error).message);
     } finally {

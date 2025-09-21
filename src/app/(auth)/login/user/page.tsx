@@ -36,7 +36,7 @@ export default function UserLoginPage() {
     try {
       await signIn(email, password, 'user');
       toast({ title: 'Login Successful', description: 'Redirecting to your dashboard...' });
-      router.push('/dashboard');
+      router.replace('/dashboard');
     } catch (err) {
       setError((err as Error).message);
     } finally {

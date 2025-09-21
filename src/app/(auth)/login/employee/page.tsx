@@ -36,7 +36,7 @@ export default function EmployeeLoginPage() {
     try {
       await signIn(email, password, 'employee');
       toast({ title: 'Login Successful', description: 'Redirecting to your portal...' });
-      router.push('/employee/route');
+      router.replace('/employee/route');
     } catch (err) {
       setError((err as Error).message);
     } finally {
