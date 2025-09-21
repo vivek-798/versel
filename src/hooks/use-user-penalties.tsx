@@ -38,7 +38,7 @@ export function UserPenaltiesProvider({ children }: { children: ReactNode }) {
         if (userData.role === 'admin') {
             q = query(penaltiesRef, orderBy("reportedAt", "desc"));
         } else if (userData.role === 'user') {
-            q = query(penaltiesRef, where("userId", "==", user.uid), orderBy("reportedAt", "desc"));
+            q = query(penaltiesRef, where("userId", "==", user.uid));
         } else {
             // Employees don't need to see the general list, only submit.
             setLoading(false);
@@ -59,7 +59,9 @@ export function UserPenaltiesProvider({ children }: { children: ReactNode }) {
             if (userData.role === 'admin') {
                 setPenalties(dataList);
             } else if (userData.role === 'user') {
-                setMyPenalties(dataList);
+                 // Sort on the client-side
+                const sortedPenalties = dataList.sort((a, b) => b.reportedAt.getTime() - a.reportedAt.getTime());
+                setMyPenalties(sortedPenalties);
             }
 
             setLoading(false);
