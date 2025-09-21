@@ -95,12 +95,12 @@ const VideoAssignmentCard = ({
                 </CardContent>
             </Card>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-2xl">
-             <DialogHeader>
+        <DialogContent className="w-screen h-screen max-w-none rounded-none flex flex-col">
+             <DialogHeader className="flex-shrink-0">
                 <DialogTitle>{video.title}</DialogTitle>
                 <DialogDescription>{video.description}</DialogDescription>
             </DialogHeader>
-            <div className="aspect-video bg-muted rounded-md flex items-center justify-center">
+            <div className="aspect-video bg-muted rounded-md flex items-center justify-center flex-grow">
                  <div className="relative w-full h-full">
                     <Image
                         src={video.imageUrl}
@@ -114,7 +114,7 @@ const VideoAssignmentCard = ({
                     </div>
                  </div>
             </div>
-             <DialogFooter className="sm:justify-between">
+             <DialogFooter className="sm:justify-between flex-shrink-0">
                 <div className="text-sm text-muted-foreground">
                     {isCompleted ? "You have already earned points for this assignment." : "Points will be awarded after you close this."}
                 </div>
@@ -160,12 +160,12 @@ const ArticleCard = ({ article }: { article: EducationalContent }) => (
                 </CardContent>
             </Card>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-3xl max-h-[80vh]">
-            <DialogHeader>
+        <DialogContent className="w-screen h-screen max-w-none rounded-none flex flex-col">
+            <DialogHeader className="flex-shrink-0">
                 <DialogTitle>{article.title}</DialogTitle>
                 <DialogDescription>{article.description}</DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 overflow-y-auto pr-4">
+            <div className="space-y-4 overflow-y-auto pr-4 flex-grow">
                 <div className="relative aspect-video w-full">
                      <Image
                         src={article.imageUrl}
@@ -178,7 +178,7 @@ const ArticleCard = ({ article }: { article: EducationalContent }) => (
                     {article.content}
                 </p>
             </div>
-             <DialogFooter>
+             <DialogFooter className="flex-shrink-0">
                 <DialogClose asChild>
                     <Button type="button" variant="secondary">
                         <X className="mr-2 h-4 w-4" /> Close
