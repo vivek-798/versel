@@ -76,11 +76,19 @@ export default function AdminEmployeesPage() {
       (e.target as HTMLFormElement).reset();
     } catch (error: any) {
       console.error('Error adding employee:', error);
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to add employee.',
-        variant: 'destructive',
-      });
+       if (error.code === 'auth/email-already-in-use') {
+        toast({
+          title: 'Error: Email already in use',
+          description: 'An account with this email address already exists.',
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: error.message || 'Failed to add employee.',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -121,7 +129,7 @@ export default function AdminEmployeesPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input id="password" name="password" type="password" required />
+                  <Input id="password" name="password" type="password" required minLength={6} />
                 </div>
                  <div className="space-y-2">
                   <Label htmlFor="mobileNumber">Mobile Number</Label>
