@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { BookOpen, CheckCircle, Film, Library, PlayCircle, X } from 'lucide-react';
+import { BookOpen, CheckCircle, Film, GraduationCap, Library, PlayCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -28,7 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
 const videos: EducationalContent[] = PlaceHolderImages
-  .filter(img => img.id.startsWith('education-'))
+  .filter(img => img.id.startsWith('education-adult-'))
   .map(img => ({
     id: img.id,
     title: img.description,
