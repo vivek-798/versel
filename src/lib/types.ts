@@ -21,9 +21,20 @@ export type EducationalContent = {
   imageHint: string;
   contentType: 'video' | 'article';
   points: number;
-  content?: string; // For articles
-};
+  videoUrl?: string; // For videos
 
+};
+export type EducationalVideo = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  imageHint: string;
+  type: 'child';
+  points: number;
+
+  videoUrl: string; // YouTube video URL
+};
 export type Facility = {
   id: string;
   name: string;

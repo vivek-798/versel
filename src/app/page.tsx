@@ -1,3 +1,5 @@
+
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -20,13 +22,13 @@ import {
   Shield,
   User,
   UserCog,
+  X,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { EducationalVideo } from '@/lib/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose, DialogFooter } from '@/components/ui/dialog';
 
-
-const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-landing');
 
 const campaigns = [
   {
@@ -52,38 +54,85 @@ const campaigns = [
   },
 ];
 
-const childVideos: EducationalVideo[] = PlaceHolderImages
-  .filter(img => img.id.startsWith('education-child'))
-  .map(img => ({
-    id: img.id,
-    title: img.description,
-    description: `Learn about ${img.imageHint} and how you can contribute to a greener planet.`,
-    imageUrl: img.imageUrl,
-    imageHint: img.imageHint,
+const childVideos: EducationalVideo[] = [
+  {
+    id: 'education-child-1',
+    title: 'A cartoon earth smiling.',
+    description: 'Learn about recycling and how you can contribute to a greener planet.',
+    imageUrl: "/images/earthsimple.png",
+    imageHint: 'cartoon earth',
     type: 'child',
-    points: 0
-  }));
+    points: 0,
+    videoUrl: 'https://www.youtube.com/embed/OasbYWF4_S8', // Example URL
+  },
+  {
+    id: 'education-child-2',
+    title: 'Children planting a small tree.',
+    description: 'Learn about planting trees and how you can contribute to a greener planet.',
+    imageUrl: '/images/Childrenplanting.jpg',
+    imageHint: 'children planting',
+    type: 'child',
+    points: 0,
+    videoUrl: 'https://www.youtube.com/watch?v=SJfpnGEMrKM', // Example URL
+  },
+  {
+    id: 'education-child-3',
+    title: 'An animated video about separating waste into different colored bins.',
+    description: 'Learn about separating waste and how you can contribute to a greener planet.',
+    imageUrl: '/images/seperation.jpg',
+    imageHint: 'recycling animation',
+    type: 'child',
+    points: 0,
+    videoUrl: 'https://www.youtube.com/embed/6jQ7y_qQYUA', // Example URL
+  }
+];
+
+const landingImage = PlaceHolderImages.find(img => img.id === 'hero-landing');
 
 const VideoCard = ({ video }: { video: EducationalVideo }) => (
-  <Card className="overflow-hidden group cursor-pointer">
-    <div className="relative aspect-video">
-      <Image
-        src={video.imageUrl}
-        alt={video.title}
-        fill
-        className="object-cover transition-transform duration-300 group-hover:scale-105"
-        data-ai-hint={video.imageHint}
-      />
-      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <PlayCircle className="h-16 w-16 text-white/80" />
+  <Dialog>
+    <DialogTrigger asChild>
+      <Card className="overflow-hidden group cursor-pointer">
+        <div className="relative aspect-video">
+          <Image
+            src={video.imageUrl}
+            alt={video.title}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            data-ai-hint={video.imageHint}
+          />
+          <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <PlayCircle className="h-16 w-16 text-white/80" />
+          </div>
+        </div>
+        <CardHeader>
+          <CardTitle className="text-base">{video.title}</CardTitle>
+        </CardHeader>
+      </Card>
+    </DialogTrigger>
+    <DialogContent className="max-w-4xl h-auto flex flex-col">
+       <DialogHeader>
+        <DialogTitle>{video.title}</DialogTitle>
+      </DialogHeader>
+      <div className="aspect-video w-full">
+        <iframe
+            className="w-full h-full rounded-md"
+            src={video.videoUrl}
+            title={video.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+        ></iframe>
       </div>
-    </div>
-    <CardHeader>
-      <CardTitle className="text-base">{video.title}</CardTitle>
-    </CardHeader>
-  </Card>
+      <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="secondary">
+              <X className="mr-2 h-4 w-4" /> Close
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+    </DialogContent>
+  </Dialog>
 );
-
 
 export default function Home() {
   return (
@@ -164,16 +213,13 @@ export default function Home() {
               </div>
             </div>
             <div className="relative">
-              {heroImage && (
-                <Image
-                  src={heroImage.imageUrl}
-                  alt={heroImage.description}
-                  width={600}
-                  height={400}
-                  className="rounded-xl shadow-2xl object-cover"
-                  data-ai-hint={heroImage.imageHint}
-                />
-              )}
+              <Image
+  src="/images/landing-page.png"
+  alt="Illustration of a clean city with people recycling and managing waste"
+  width={600}
+  height={400}
+  className="rounded-xl shadow-2xl object-cover"
+/>
             </div>
           </div>
         </section>

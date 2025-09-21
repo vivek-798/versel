@@ -27,15 +27,53 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useDonations } from '@/hooks/use-donations';
+import { useAuth } from '@/hooks/use-auth';
+import type { DonationItem } from '@/lib/types';
+
+const initialDonationItems: DonationItem[] = [
+    {
+        id: 'don-1',
+        title: 'Used Wooden Chair',
+        description: 'A sturdy wooden chair, good for a desk or dining table. Has some minor scratches but is fully functional.',
+        imageUrl: '/images/chair.png',
+        donatedBy: 'Jane Doe',
+        userId: 'user1',
+        createdAt: new Date(Date.now() - 86400000 * 2), // 2 days ago
+        roadNumber: '456',
+        street: 'Oak Avenue',
+        city: 'Eco City',
+        pincode: '12345'
+    },
+    {
+        id: 'don-2',
+        title: 'Collection of Old Books',
+        description: 'About 20 classic novels. Perfect for someone starting a library. Includes works by Dickens, Austen, and more.',
+        imageUrl: '/images/books.png',
+        donatedBy: 'John Smith',
+        userId: 'user2',
+        createdAt: new Date(Date.now() - 86400000 * 5), // 5 days ago
+        roadNumber: '789',
+        street: 'Maple Drive',
+        city: 'Eco City',
+        pincode: '12345'
+    }
+];
 
 export default function DonationsPage() {
   const { toast } = useToast();
-  const { donationItems, addDonation, loading: donationsLoading } = useDonations();
+  const { donationItems: firestoreDonationItems, addDonation, loading: donationsLoading } = useDonations();
+  const { userData } = useAuth();
+
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const allDonationItems = useMemo(() => {
+    return [...initialDonationItems, ...firestoreDonationItems].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }, [firestoreDonationItems]);
+
 
   function handleClaim() {
     toast({
@@ -47,8 +85,7 @@ export default function DonationsPage() {
 
   async function handleDonate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
-
+    
     const formData = new FormData(e.currentTarget);
     const title = formData.get('item-title') as string;
     const description = formData.get('item-description') as string;
@@ -56,23 +93,26 @@ export default function DonationsPage() {
     const street = formData.get('street') as string;
     const city = formData.get('city') as string;
     const pincode = formData.get('pincode') as string;
-
-    if (!title || !description || !imageFile || !roadNumber || !street || !city || !pincode) {
+    
+    if (!title || !description || !imageFile || !roadNumber || !street || !city || !pincode || !userData) {
       toast({
         title: "Missing Information",
         description: "Please fill out all fields, including the image.",
         variant: 'destructive',
       });
-      setLoading(false);
       return;
     }
+    
+    setLoading(true);
 
     try {
       await addDonation({ title, description, imageFile, roadNumber, street, city, pincode });
+
       toast({
         title: "Item Listed!",
         description: "Your item is now available on the donation platform."
       });
+      
       setOpen(false);
       (e.target as HTMLFormElement).reset();
       setImagePreview(null);
@@ -104,16 +144,16 @@ export default function DonationsPage() {
   };
 
   const filteredItems = useMemo(() => {
-    if (!searchTerm) return donationItems;
+    if (!searchTerm) return allDonationItems;
     const lowercasedTerm = searchTerm.toLowerCase();
-    return donationItems.filter(item => 
+    return allDonationItems.filter(item => 
       item.title.toLowerCase().includes(lowercasedTerm) ||
       item.description.toLowerCase().includes(lowercasedTerm) ||
-      item.city.toLowerCase().includes(lowercasedTerm) ||
-      item.street.toLowerCase().includes(lowercasedTerm) ||
-      item.pincode.toLowerCase().includes(lowercasedTerm)
+      item.city?.toLowerCase().includes(lowercasedTerm) ||
+      item.street?.toLowerCase().includes(lowercasedTerm) ||
+      item.pincode?.toLowerCase().includes(lowercasedTerm)
     );
-  }, [donationItems, searchTerm]);
+  }, [allDonationItems, searchTerm]);
 
   return (
     <div className="space-y-6">
@@ -236,7 +276,7 @@ export default function DonationsPage() {
                   Donated by: <span className="font-medium">{item.donatedBy}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Location: <span className="font-medium">{`${item.street}, ${item.city}, ${item.pincode}`}</span>
+                  Location: <span className="font-medium">{`${item.roadNumber}, ${item.street}, ${item.city}, ${item.pincode}`}</span>
                 </p>
               </CardContent>
               <CardFooter className="mt-auto">

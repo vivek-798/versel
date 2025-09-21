@@ -3,7 +3,7 @@
     {
       "id": "hero-landing",
       "description": "A vibrant community garden with diverse people working together.",
-      "imageUrl": "https://picsum.photos/seed/1/600/400",
+      "imageUrl": "/images/landingpage.png",
       "imageHint": "community garden"
     },
     {

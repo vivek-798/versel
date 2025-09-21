@@ -22,36 +22,102 @@ import {
     DialogClose,
 } from '@/components/ui/dialog';
 import type { EducationalContent } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
-const videos: EducationalContent[] = PlaceHolderImages
-  .filter(img => img.id.startsWith('education-adult-'))
-  .map(img => ({
-    id: img.id,
-    title: img.description,
-    description: `Learn about ${img.imageHint} and how you can contribute to a greener planet.`,
-    imageUrl: img.imageUrl,
-    imageHint: img.imageHint,
+const videos: EducationalContent[] = [
+  {
+    id: 'education-adult-1',
+    title: 'A person sorting plastic bottles into a recycling bin.',
+    description: 'Learn about recycling plastic and how you can contribute to a greener planet.',
+    imageUrl: '/images/assignment-1.png',
+    imageHint: 'recycling plastic',
     contentType: 'video',
     points: 10,
-  }));
-
-const articles: EducationalContent[] = PlaceHolderImages
-    .filter(img => img.id.startsWith('article-'))
-    .map(img => ({
-        id: img.id,
-        title: img.description,
-        description: `Read this article to learn more about ${img.imageHint}.`,
-        imageUrl: img.imageUrl,
-        imageHint: img.imageHint,
-        contentType: 'article',
-        points: 0,
-        content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt."
-    }));
-
+    videoUrl: 'https://www.youtube.com/embed/6jQ7y_qQYUA'
+  },
+  {
+    id: 'education-adult-2',
+    title: 'A diagram showing a composting process.',
+    description: 'Learn about composting and how you can contribute to a greener planet.',
+    imageUrl: '/images/assignment-2.png',
+    imageHint: 'compost diagram',
+    contentType: 'video',
+    points: 10,
+    videoUrl: 'https://www.youtube.com/embed/OasbYWF4_S8'
+  },
+  {
+    id: 'education-adult-3',
+    title: 'A worker at a recycling facility.',
+    description: 'Learn about recycling facilities and how you can contribute to a greener planet.',
+    imageUrl: '/images/assignment-3.png',
+    imageHint: 'recycling facility',
+    contentType: 'video',
+    points: 10,
+    videoUrl: 'https://www.youtube.com/embed/koWRsaYdAMs'
+  },
+  {
+    id: 'education-adult-4',
+    title: 'Reducing E-Waste',
+    description: 'Understand the impact of electronic waste and how to dispose of it responsibly.',
+    imageUrl: '/images/ewaste.jpeg',
+    imageHint: 'electronic waste',
+    contentType: 'video',
+    points: 15,
+    videoUrl: 'https://www.youtube.com/embed/sW_7i6T_H78'
+  },
+  {
+    id: 'education-adult-5',
+    title: 'The Journey of a Plastic Bottle',
+    description: 'Follow a plastic bottle from disposal to its new life as a recycled product.',
+    imageUrl: '/images/plastic.jpeg',
+    imageHint: 'plastic bottle journey',
+    contentType: 'video',
+    points: 10,
+    videoUrl: 'https://www.youtube.com/embed/hKd7b5_qA4c'
+  },
+  {
+    id: 'education-adult-6',
+    title: 'DIY Upcycling Projects',
+    description: 'Get creative and learn how to turn common household waste into useful items.',
+    imageUrl: '/images/diy.jpeg',
+    imageHint: 'diy upcycling',
+    contentType: 'video',
+    points: 20,
+    videoUrl: 'https://www.youtube.com/embed/y_m_v-K-w-s'
+  },
+  {
+    id: 'education-adult-7',
+    title: 'Waste-to-Energy Explained',
+    description: 'Discover how modern technology can convert non-recyclable waste into electricity.',
+    imageUrl: '/images/energy.jpeg',
+    imageHint: 'waste to energy',
+    contentType: 'video',
+    points: 15,
+    videoUrl: 'https://www.youtube.com/watch?v=O9pwV3JoqwA'
+  },
+  {
+    id: 'education-adult-8',
+    title: 'The Problem with Fast Fashion',
+    description: 'Learn about the environmental cost of the fashion industry and how to make sustainable choices.',
+    imageUrl: '/images/clothing.png',
+    imageHint: 'fast fashion waste',
+    contentType: 'video',
+    points: 10,
+    videoUrl: 'https://www.youtube.com/watch?v=BDD_Tl5OY_Y'
+  },
+  {
+    id: 'education-adult-9',
+    title: 'Zero-Waste Lifestyle for Beginners',
+    description: 'Practical tips and simple swaps to start your journey towards a zero-waste life.',
+    imageUrl: '/images/zerowaste.jpeg',
+    imageHint: 'zero waste kitchen',
+    contentType: 'video',
+    points: 25,
+    videoUrl: 'https://www.youtube.com/watch?v=VzC6w0DdEtA'
+  }
+];
 
 const VideoAssignmentCard = ({
   video,
@@ -95,24 +161,33 @@ const VideoAssignmentCard = ({
                 </CardContent>
             </Card>
         </DialogTrigger>
-        <DialogContent className="w-screen h-screen max-w-none rounded-none flex flex-col">
+        <DialogContent className="w-screen h-screen max-w-4xl rounded-lg flex flex-col">
              <DialogHeader className="flex-shrink-0">
                 <DialogTitle>{video.title}</DialogTitle>
                 <DialogDescription>{video.description}</DialogDescription>
             </DialogHeader>
             <div className="aspect-video bg-muted rounded-md flex items-center justify-center flex-grow">
-                 <div className="relative w-full h-full">
-                    <Image
-                        src={video.imageUrl}
-                        alt={video.title}
-                        fill
-                        className="object-cover rounded-md"
-                    />
-                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                         {/* This would be a real video player */}
-                        <Film className="h-24 w-24 text-white/50" />
-                    </div>
-                 </div>
+                 {video.videoUrl ? (
+                    <iframe
+                        className="w-full h-full rounded-md"
+                        src={video.videoUrl}
+                        title={video.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                    ></iframe>
+                 ) : (
+                     <div className="relative w-full h-full">
+                        <Image
+                            src={video.imageUrl}
+                            alt={video.title}
+                            fill
+                            className="object-cover rounded-md"
+                        />
+                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                            <Film className="h-24 w-24 text-white/50" />
+                        </div>
+                     </div>
+                 )}
             </div>
              <DialogFooter className="sm:justify-between flex-shrink-0">
                 <div className="text-sm text-muted-foreground">
@@ -134,60 +209,6 @@ const VideoAssignmentCard = ({
         </DialogContent>
     </Dialog>
 );
-
-const ArticleCard = ({ article }: { article: EducationalContent }) => (
-     <Dialog>
-        <DialogTrigger asChild>
-            <Card className="overflow-hidden flex flex-col cursor-pointer group">
-                <div className="relative aspect-video">
-                <Image
-                    src={article.imageUrl}
-                    alt={article.title}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint={article.imageHint}
-                />
-                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <BookOpen className="h-12 w-12 text-white/80" />
-                </div>
-                </div>
-                <CardHeader>
-                    <CardTitle className="text-base">{article.title}</CardTitle>
-                    <CardDescription className="line-clamp-2 text-xs">{article.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="mt-auto">
-                    <span className="text-xs text-muted-foreground">Click to read</span>
-                </CardContent>
-            </Card>
-        </DialogTrigger>
-        <DialogContent className="w-screen h-screen max-w-none rounded-none flex flex-col">
-            <DialogHeader className="flex-shrink-0">
-                <DialogTitle>{article.title}</DialogTitle>
-                <DialogDescription>{article.description}</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 overflow-y-auto pr-4 flex-grow">
-                <div className="relative aspect-video w-full">
-                     <Image
-                        src={article.imageUrl}
-                        alt={article.title}
-                        fill
-                        className="object-cover rounded-md"
-                    />
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                    {article.content}
-                </p>
-            </div>
-             <DialogFooter className="flex-shrink-0">
-                <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                        <X className="mr-2 h-4 w-4" /> Close
-                    </Button>
-                </DialogClose>
-            </DialogFooter>
-        </DialogContent>
-     </Dialog>
-)
 
 export default function EducationPage() {
   const [completedVideos, setCompletedVideos] = useState<string[]>([]);
@@ -219,7 +240,7 @@ export default function EducationPage() {
       <div>
         <h1 className="text-3xl font-bold font-headline">Assignment Center</h1>
         <p className="text-muted-foreground">
-          Complete video assignments to earn reward points and read articles to learn more.
+          Complete video assignments to earn reward points.
         </p>
       </div>
       
@@ -236,20 +257,6 @@ export default function EducationPage() {
               onComplete={handleCompleteVideo}
               isCompleted={completedVideos.includes(video.id)}
             />
-          ))}
-        </div>
-      </div>
-      
-      <Separator />
-
-      <div className="space-y-6">
-         <div className="flex items-center gap-3">
-          <Library className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold font-headline">Articles for You</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
           ))}
         </div>
       </div>

@@ -70,6 +70,10 @@ export function DonationsProvider({ children }: { children: ReactNode }) {
             userId: user.uid,
             donatedBy: userData.fullName,
             createdAt: Timestamp.now(),
+            roadNumber,
+            street,
+            city,
+            pincode
         });
 
     }, [user, userData]);
