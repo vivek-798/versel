@@ -71,11 +71,14 @@ export default function PaymentPage() {
                 >
                    <RadioGroupItem value={method.id} id={method.id} />
                    {method.icon ? (
-                     <div className="relative h-8 w-14">
-                        {/* Placeholder for icons, you'd add actual images in /public */}
-                        <div className="w-full h-full bg-gray-200 rounded-md flex items-center justify-center">
-                            <span className="text-xs text-gray-500">{method.name}</span>
-                        </div>
+                     <div className="relative h-8 w-14 flex items-center">
+                        <Image 
+                            src={method.icon}
+                            alt={`${method.name} icon`}
+                            width={56} // w-14
+                            height={32} // h-8
+                            className="object-contain"
+                        />
                      </div>
                    ) : (
                     <CreditCard className="h-6 w-6 text-muted-foreground" />
