@@ -138,8 +138,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await updateDoc(userRef, {
                 points: increment(points)
             });
+             setUserData(prevData => {
+                if (prevData && prevData.uid === userId && prevData.role === 'user') {
+                    return {
+                        ...prevData,
+                        points: (prevData.points || 0) + points
+                    };
+                }
+                return prevData;
+            });
         } catch (error) {
-            // It's possible for an admin to not have a 'users' doc, so we can ignore this error for them.
             if ((error as any).code !== 'not-found') {
                  console.error("Failed to add points:", error);
             }
