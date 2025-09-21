@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { MapPin, Recycle, Search, Factory } from 'lucide-react';
 import {
   Card,
@@ -75,18 +76,26 @@ export default function FacilitiesPage() {
             </div>
           </CardHeader>
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-1">
               {facilities.map((facility) => (
-                <div key={facility.id} className="flex items-start gap-4 p-3 rounded-lg hover:bg-muted/80">
-                  <div className="p-2 bg-muted rounded-full">
-                     {facilityIcons[facility.type]}
+                <Link
+                  key={facility.id}
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(facility.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-lg hover:bg-muted/80"
+                >
+                  <div className="flex items-start gap-4 p-3">
+                    <div className="p-2 bg-muted rounded-full">
+                      {facilityIcons[facility.type]}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{facility.name}</h3>
+                      <p className="text-sm text-muted-foreground">{facility.address}</p>
+                      <p className="text-sm font-medium">{facility.distance} away</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-semibold">{facility.name}</h3>
-                    <p className="text-sm text-muted-foreground">{facility.address}</p>
-                    <p className="text-sm font-medium">{facility.distance} away</p>
-                  </div>
-                </div>
+                </Link>
               ))}
             </CardContent>
           </ScrollArea>
@@ -95,7 +104,7 @@ export default function FacilitiesPage() {
           <div className="relative w-full h-full">
             {mapImage && (
                <Image
-                src={mapImage.imageUrl}
+                src={`https://maps.googleapis.com/maps/api/staticmap?center=New+York,NY&zoom=11&size=800x600&maptype=roadmap&key=`}
                 alt={mapImage.description}
                 fill
                 className="object-cover"
