@@ -7,30 +7,6 @@
       "imageHint": "community garden"
     },
     {
-      "id": "donation-1",
-      "description": "A stack of old books.",
-      "imageUrl": "https://picsum.photos/seed/2/400/300",
-      "imageHint": "books stack"
-    },
-    {
-      "id": "donation-2",
-      "description": "A vintage wooden chair.",
-      "imageUrl": "https://picsum.photos/seed/3/400/300",
-      "imageHint": "vintage chair"
-    },
-    {
-      "id": "donation-3",
-      "description": "A child's bicycle.",
-      "imageUrl": "https://picsum.photos/seed/4/400/300",
-      "imageHint": "child bicycle"
-    },
-    {
-      "id": "donation-4",
-      "description": "An old guitar.",
-      "imageUrl": "https://picsum.photos/seed/5/400/300",
-      "imageHint": "acoustic guitar"
-    },
-    {
       "id": "education-adult-1",
       "description": "A person sorting plastic bottles into a recycling bin.",
       "imageUrl": "https://picsum.photos/seed/6/400/225",
@@ -65,6 +41,24 @@
       "description": "An animated video about separating waste into different colored bins.",
       "imageUrl": "https://picsum.photos/seed/11/400/225",
       "imageHint": "recycling animation"
+    },
+    {
+      "id": "article-1",
+      "description": "The Ultimate Guide to Home Composting",
+      "imageUrl": "https://picsum.photos/seed/14/400/225",
+      "imageHint": "compost bin"
+    },
+    {
+      "id": "article-2",
+      "description": "10 Ways to Reduce Plastic Usage in Your Daily Life",
+      "imageUrl": "https://picsum.photos/seed/15/400/225",
+      "imageHint": "reusable bags"
+    },
+    {
+      "id": "article-3",
+      "description": "Understanding 'Swachhata': The Cleanliness Mission",
+      "imageUrl": "https://picsum.photos/seed/16/400/225",
+      "imageHint": "clean city"
     },
     {
       "id": "map-placeholder",

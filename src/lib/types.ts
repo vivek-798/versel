@@ -13,14 +13,15 @@ export type Complaint = {
   imageUrl?: string;
 };
 
-export type EducationalVideo = {
+export type EducationalContent = {
   id: string;
   title: string;
   description: string;
   imageUrl: string;
   imageHint: string;
-  type: 'adult' | 'child';
+  contentType: 'video' | 'article';
   points: number;
+  content?: string; // For articles
 };
 
 export type Facility = {
@@ -77,3 +78,21 @@ export type AdminProfile = {
     fullName: string;
     role: 'admin';
 }
+
+export type DonationItem = {
+    id: string;
+    userId: string;
+    donatedBy: string;
+    title: string;
+    description: string;
+    imageUrl: string;
+    createdAt: Date;
+    roadNumber: string;
+    street: string;
+    city: string;
+    pincode: string;
+};
+
+export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
+    createdAt: Timestamp;
+};
