@@ -11,6 +11,7 @@ import {
   MessageSquarePlus,
   Trophy,
   ShieldAlert,
+  CreditCard,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -189,12 +190,13 @@ export default function DashboardPage() {
                   <TableHead>Reason</TableHead>
                   <TableHead>Penalty Amount</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {myPenalties.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-24 text-center">
+                    <TableCell colSpan={5} className="h-24 text-center">
                       No penalties found. Keep up the good work!
                     </TableCell>
                   </TableRow>
@@ -209,12 +211,22 @@ export default function DashboardPage() {
                         </ul>
                       </TableCell>
                       <TableCell className="font-medium">
-                        {penalty.penaltyAmount ? `$${penalty.penaltyAmount.toFixed(2)}` : 'N/A'}
+                        {penalty.penaltyAmount ? `₹${penalty.penaltyAmount.toFixed(2)}` : 'N/A'}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={penalty.status === 'Penalty Applied' ? 'destructive' : 'default'}>
+                        <Badge variant={penalty.status === 'Penalty Applied' ? 'destructive' : penalty.status === 'Paid' ? 'default' : 'secondary'}>
                           {penalty.status}
                         </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {penalty.status === 'Penalty Applied' && (
+                          <Button asChild size="sm">
+                            <Link href={`/payment/${penalty.id}`}>
+                              <CreditCard className="mr-2 h-4 w-4" />
+                              Pay Now
+                            </Link>
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

@@ -7,6 +7,7 @@ import {
   Bell,
   CalendarClock,
   ChevronDown,
+  Gift,
   GraduationCap,
   Grid3x3,
   LogOut,
@@ -54,6 +55,7 @@ import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
 import { UserPenaltiesProvider } from '@/hooks/use-user-penalties';
+import { DonationsProvider } from '@/hooks/use-donations';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -62,6 +64,7 @@ const userNavItems = [
   { href: '/schedule', icon: CalendarClock, label: 'Schedule Pickup' },
   { href: '/complaints', icon: MessageSquareWarning, label: 'Complaints' },
   { href: '/education', icon: GraduationCap, label: 'Assignments' },
+  { href: '/donations', icon: Gift, label: 'Donations' },
   { href: '/facilities', icon: Map, label: 'Nearby Facilities' },
 ];
 
@@ -233,17 +236,19 @@ function AppHeader() {
 }
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => (
-  <ComplaintsProvider>
-    <ScheduledPickupsProvider>
-      <UsersProvider>
-        <EmployeesProvider>
-          <UserPenaltiesProvider>
-            {children}
-          </UserPenaltiesProvider>
-        </EmployeesProvider>
-      </UsersProvider>
-    </ScheduledPickupsProvider>
-  </ComplaintsProvider>
+  <DonationsProvider>
+    <ComplaintsProvider>
+      <ScheduledPickupsProvider>
+        <UsersProvider>
+          <EmployeesProvider>
+            <UserPenaltiesProvider>
+              {children}
+            </UserPenaltiesProvider>
+          </EmployeesProvider>
+        </UsersProvider>
+      </ScheduledPickupsProvider>
+    </ComplaintsProvider>
+  </DonationsProvider>
 );
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

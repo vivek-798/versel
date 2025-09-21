@@ -87,6 +87,10 @@ export type DonationItem = {
     description: string;
     imageUrl: string;
     createdAt: Date;
+    roadNumber: string;
+    street: string;
+    city: string;
+    pincode: string;
 };
 
 export type FirestoreDonationItem = Omit<DonationItem, 'id' | 'createdAt'> & {
@@ -109,7 +113,7 @@ export type UserPenalty = {
   };
   reportedBy: string; // Employee Name
   reportedAt: Date;
-  status: 'Pending' | 'Penalty Applied' | 'Dismissed';
+  status: 'Pending' | 'Penalty Applied' | 'Dismissed' | 'Paid';
   penaltyAmount?: number;
 };
 
