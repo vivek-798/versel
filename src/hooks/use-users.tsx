@@ -34,6 +34,7 @@ export function UsersProvider({ children }: { children: ReactNode }) {
             const usersData: UserProfile[] = [];
             querySnapshot.forEach((doc) => {
                 usersData.push({ 
+                    uid: doc.id,
                     ...doc.data(),
                  } as UserProfile);
             });
