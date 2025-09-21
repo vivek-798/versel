@@ -24,7 +24,7 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const { signIn } = useAuth();
   const [email, setEmail] = useState('admin@gmail.com');
-  const [password, setPassword] = useState('admin798');
+  const [password, setPassword] = useState('admin7981');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 

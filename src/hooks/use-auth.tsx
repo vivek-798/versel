@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const userCredential = await signInWithEmailAndPassword(auth, email, pass).catch(async (error) => {
             // This special case handles the very first login for a hardcoded admin/employee
             if (error.code === 'auth/user-not-found' && (expectedRole === 'admin' || expectedRole === 'employee')) {
-                const isDefaultAdmin = expectedRole === 'admin' && email === 'admin@gmail.com' && pass === 'admin798';
+                const isDefaultAdmin = expectedRole === 'admin' && email === 'admin@gmail.com' && pass === 'admin7981';
                 const isDefaultEmployee = expectedRole === 'employee' && email === 'employee@gmail.com' && pass === 'employee798'
                  if (isDefaultAdmin || isDefaultEmployee) {
                      return await createUserWithEmailAndPassword(auth, email, pass);
