@@ -32,14 +32,6 @@ import { useScheduledPickups } from '@/hooks/use-scheduled-pickups';
 import { format } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 
-const leaderboard = [
-  { name: 'Alice Johnson', points: 250, avatar: 'https://picsum.photos/seed/u1/40/40' },
-  { name: 'You', points: 0, avatar: 'https://picsum.photos/seed/13/40/40' },
-  { name: 'Bob Williams', points: 150, avatar: 'https://picsum.photos/seed/u2/40/40' },
-  { name: 'Charlie Brown', points: 120, avatar: 'https://picsum.photos/seed/u3/40/40' },
-  { name: 'Diana Miller', points: 95, avatar: 'https://picsum.photos/seed/u4/40/40' },
-];
-
 const notifications = [
     {
         id: 1,
@@ -67,10 +59,6 @@ export default function DashboardPage() {
   
   const userPoints = userData?.points ?? 0;
 
-  const updatedLeaderboard = leaderboard.map(user => 
-    user.name === 'You' ? { ...user, points: userPoints } : user
-  ).sort((a, b) => b.points - a.points);
-  
   return (
     <div className="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <Card className="lg:col-span-2 xl:col-span-3">
@@ -176,43 +164,6 @@ export default function DashboardPage() {
           ) : (
             <p className="text-sm text-muted-foreground">No pickups scheduled.</p>
           )}
-        </CardContent>
-      </Card>
-      
-      <Card className="lg:col-span-4">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Trophy className="text-amber-500" /> Green Champion Leaderboard</CardTitle>
-          <CardDescription>
-            Top contributors for this month. Keep up the great work!
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Rank</TableHead>
-                <TableHead>Citizen</TableHead>
-                <TableHead className="text-right">Points</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {updatedLeaderboard.map((user, index) => (
-                <TableRow key={user.name} className={user.name === 'You' ? 'bg-primary/10' : ''}>
-                  <TableCell className="font-medium">{index + 1}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.avatar} alt={user.name} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium">{user.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">{user.points}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
         </CardContent>
       </Card>
     </div>

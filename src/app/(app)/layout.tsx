@@ -18,6 +18,7 @@ import {
   Shield,
   Route,
   Share2,
+  Trophy,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -48,6 +49,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
 import { ComplaintsProvider } from '@/hooks/use-complaints';
 import { useAuth } from '@/hooks/use-auth';
+import { UsersProvider } from '@/hooks/use-users';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -64,6 +66,7 @@ const adminNavItems = [
   { href: '/admin/employees', icon: Users, label: 'Employees' },
   { href: '/admin/complaints', icon: Shield, label: 'All Complaints' },
   { href: '/admin/schedules', icon: CalendarClock, label: 'Scheduled Pickups' },
+  { href: '/admin/leaderboard', icon: Trophy, label: 'Leaderboard' },
 ];
 
 const employeeNavItems = [
@@ -223,15 +226,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <ComplaintsProvider>
         <ScheduledPickupsProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <SidebarInset className="flex flex-col flex-1">
-              <AppHeader />
-              <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-                {children}
-              </main>
-            </SidebarInset>
-          </div>
+          <UsersProvider>
+            <div className="flex min-h-screen">
+              <AppSidebar />
+              <SidebarInset className="flex flex-col flex-1">
+                <AppHeader />
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+                  {children}
+                </main>
+              </SidebarInset>
+            </div>
+          </UsersProvider>
         </ScheduledPickupsProvider>
       </ComplaintsProvider>
     </SidebarProvider>
