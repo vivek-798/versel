@@ -43,7 +43,7 @@ const statusVariant = {
 
 export default function AdminPenaltiesPage() {
   const { penalties, applyPenalty, dismissPenalty, loading } = useUserPenalties();
-  const [penaltyAmount, setPenaltyAmount] = React.useState(100);
+  const [penaltyAmount, setPenaltyAmount] = React.useState(50);
   const { toast } = useToast();
 
   const handleApplyPenalty = async (penaltyId: string) => {
