@@ -6,7 +6,6 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-  CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,11 +24,21 @@ import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
+import { useEmployees } from '@/hooks/use-employees';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function AdminEmployeesPage() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const { employees, loading: employeesLoading } = useEmployees();
 
   async function handleAddEmployee(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,13 +47,13 @@ export default function AdminEmployeesPage() {
     const fullName = formData.get('fullName') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    const employeeId = formData.get('employeeId') as string;
     const joiningDate = formData.get('joiningDate') as string;
     const assignedRoute = formData.get('assignedRoute') as string;
 
-    // This is a temporary solution for auth. In a real app, you would use a backend function.
+    const employeeId = 'EMP' + Date.now().toString().slice(-6);
+
     try {
-       const tempAuth = auth; // Create a temporary instance if needed, or handle differently
+       const tempAuth = auth;
        const userCredential = await createUserWithEmailAndPassword(tempAuth, email, password);
        
        await setDoc(doc(db, 'employees', userCredential.user.uid), {
@@ -59,7 +68,7 @@ export default function AdminEmployeesPage() {
 
       toast({
         title: 'Employee Added',
-        description: `${fullName} has been added as an employee.`,
+        description: `${fullName} has been added with ID: ${employeeId}.`,
       });
       setOpen(false);
       (e.target as HTMLFormElement).reset();
@@ -96,7 +105,7 @@ export default function AdminEmployeesPage() {
               <DialogHeader>
                 <DialogTitle>Add New Employee</DialogTitle>
                 <DialogDescription>
-                  Fill in the details for the new employee.
+                  Fill in the details for the new employee. The ID will be generated automatically.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -111,10 +120,6 @@ export default function AdminEmployeesPage() {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <Input id="password" name="password" type="password" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="employeeId">Employee ID</Label>
-                  <Input id="employeeId" name="employeeId" required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="joiningDate">Joining Date</Label>
@@ -136,7 +141,43 @@ export default function AdminEmployeesPage() {
         </Dialog>
       </CardHeader>
       <CardContent>
-          <p className='text-muted-foreground'>Employee list will be displayed here.</p>
+          <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Full Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Employee ID</TableHead>
+                    <TableHead>Joining Date</TableHead>
+                    <TableHead>Assigned Route</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {employeesLoading ? (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                             <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
+                            <p className="mt-2 text-muted-foreground">Loading employees...</p>
+                        </TableCell>
+                    </TableRow>
+                ) : employees.length === 0 ? (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                            No employees found. Add one to get started.
+                        </TableCell>
+                    </TableRow>
+                ) : (
+                    employees.map(employee => (
+                        <TableRow key={employee.uid}>
+                            <TableCell>{employee.fullName}</TableCell>
+                            <TableCell>{employee.email}</TableCell>
+                            <TableCell>{employee.employeeId}</TableCell>
+                            <TableCell>{employee.joiningDate}</TableCell>
+                            <TableCell>{employee.assignedRoute}</TableCell>
+                        </TableRow>
+                    ))
+                )}
+            </TableBody>
+          </Table>
       </CardContent>
     </Card>
   );

@@ -50,6 +50,7 @@ import { ScheduledPickupsProvider } from '@/hooks/use-scheduled-pickups';
 import { ComplaintsProvider } from '@/hooks/use-complaints';
 import { useAuth } from '@/hooks/use-auth';
 import { UsersProvider } from '@/hooks/use-users';
+import { EmployeesProvider } from '@/hooks/use-employees';
 
 const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
@@ -227,15 +228,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ComplaintsProvider>
         <ScheduledPickupsProvider>
           <UsersProvider>
-            <div className="flex min-h-screen">
-              <AppSidebar />
-              <SidebarInset className="flex flex-col flex-1">
-                <AppHeader />
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
-                  {children}
-                </main>
-              </SidebarInset>
-            </div>
+            <EmployeesProvider>
+              <div className="flex min-h-screen">
+                <AppSidebar />
+                <SidebarInset className="flex flex-col flex-1">
+                  <AppHeader />
+                  <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+                    {children}
+                  </main>
+                </SidebarInset>
+              </div>
+            </EmployeesProvider>
           </UsersProvider>
         </ScheduledPickupsProvider>
       </ComplaintsProvider>
