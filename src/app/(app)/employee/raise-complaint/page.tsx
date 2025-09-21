@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -55,7 +55,7 @@ export default function RaiseComplaintPage() {
   const onSubmit = async (data: z.infer<typeof penaltySchema>) => {
     // Find user based on address
     const matchedUsers = users.filter(user => 
-      user.houseNumber.toLowerCase() === data.houseNumber.toLowerCase() &&
+      user.houseNumber && user.houseNumber.toLowerCase() === data.houseNumber.toLowerCase() &&
       user.street.toLowerCase() === data.street.toLowerCase() &&
       user.city.toLowerCase() === data.city.toLowerCase()
     );
